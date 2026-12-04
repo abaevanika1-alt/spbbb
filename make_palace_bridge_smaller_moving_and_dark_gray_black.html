@@ -1,0 +1,3510 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Санкт-Петербург: Интерактивное путешествие</title>
+    <!-- Подключение шрифтов Google Fonts для четкой кириллицы -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href
+    ="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        /* Базовый сброс и тёплая шоколадно-бронзовая палитра вечернего Петербурга */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        :root {
+            --bg-night: #180f0a;
+            --bg-panel: rgba(38, 22, 14, 0.92);
+            --border-glow: rgba(217, 146, 84, 0.35);
+            --accent-gold: #f59e0b;
+            --accent-amber: #fbbf24;
+            --accent-terracotta: #c26a3b;
+            --accent-emerald: #10b981;
+            --text-light: #fdf6ee;
+            --text-muted: #c8ad96;
+
+            /* Серые оттенки интерфейса и всплывающих окон */
+            --gray-bg-dark: #18181b;
+            --gray-bg-panel: #27272a;
+            --gray-bg-card: #f4f4f5;
+            --gray-border: #71717a;
+            --gray-accent: #a1a1aa;
+            --gray-text-main: #18181b;
+            --gray-text-sub: #52525b;
+        }
+
+        body {
+            background-color: var(--bg-night);
+            color: var(--text-light);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            height: 100vh;
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Верхняя панель управления (шапка проекта) */
+        header.game-header {
+            background: linear-gradient(180deg, #27272a 0%, #18181b 100%);
+            border-bottom: 1px solid rgba(161, 161, 170, 0.38);
+            padding: 12px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            z-index: 10;
+            box-shadow: 0 4px 20px rgba(9, 9, 11, 0.7);
+        }
+
+        .title-block {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .spb-badge {
+            background: linear-gradient(135deg, #52525b, #27272a);
+            color: #f4f4f5;
+            font-weight: 800;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            border: 1px solid rgba(212, 212, 216, 0.45);
+            box-shadow: 0 0 12px rgba(113, 113, 122, 0.35);
+        }
+
+        h1.project-title {
+            font-size: clamp(1.05rem, 2.2vw, 1.45rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(90deg, #ffffff 0%, #e4e4e7 55%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.controls-hint {
+            font-size: clamp(0.78rem, 1.4vw, 0.9rem);
+            color: #d4d4d8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .key-cap {
+            display: inline-block;
+            background: rgba(63, 63, 70, 0.95);
+            border: 1px solid rgba(161, 161, 170, 0.45);
+            border-bottom-width: 2px;
+            color: #f4f4f5;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 1px 6px;
+            border-radius: 5px;
+        }
+
+        /* Счетчик прогресса справа в шапке */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(39, 39, 42, 0.92);
+            border: 1px solid rgba(161, 161, 170, 0.38);
+            padding: 8px 16px;
+            border-radius: 12px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #f4f4f5;
+            white-space: nowrap;
+        }
+
+        .progress-text span {
+            color: #e4e4e7;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .progress-bar-bg {
+            width: 110px;
+            height: 8px;
+            background: rgba(24, 24, 27, 0.95);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid rgba(161, 161, 170, 0.3);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #71717a, #e4e4e7);
+            border-radius: 999px;
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Основной контейнер с Canvas */
+        main.canvas-wrapper {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            overflow: hidden;
+            background: #140c07;
+        }
+
+        canvas#gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        /* Баннер завершения всех 9 станций */
+        .completion-banner {
+            display: none;
+        }
+
+        .completion-banner.visible {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Мобильные сенсорные кнопки */
+        .touch-controls {
+            display: none;
+            position: absolute;
+            bottom: 18px;
+            left: 18px;
+            right: 18px;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+            z-index: 12;
+        }
+
+        @media (pointer: coarse), (max-width: 768px) {
+            .touch-controls {
+                display: flex;
+            }
+            header.game-header {
+                padding: 8px 14px;
+            }
+            .progress-bar-bg {
+                width: 65px;
+            }
+        }
+
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 46px);
+            grid-template-rows: repeat(3, 46px);
+            gap: 4px;
+            pointer-events: auto;
+        }
+
+        .dpad-btn {
+            background: rgba(39, 39, 42, 0.88);
+            border: 1px solid rgba(161, 161, 170, 0.45);
+            border-radius: 12px;
+            color: #f4f4f5;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+        }
+
+        .dpad-btn:active, .dpad-btn.active {
+            background: rgba(113, 113, 122, 0.65);
+            border-color: #e4e4e7;
+            transform: scale(0.95);
+        }
+
+        .action-btn-touch {
+            pointer-events: auto;
+            padding: 14px 22px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #52525b, #27272a);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            border: 2px solid #d4d4d8;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+            opacity: 0.45;
+            transform: scale(0.96);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .action-btn-touch.ready {
+            opacity: 1;
+            transform: scale(1);
+            animation: pulseTouchBtn 1.5s infinite;
+        }
+
+        @keyframes pulseTouchBtn {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(212, 212, 216, 0.6); }
+            50% { box-shadow: 0 0 0 10px rgba(212, 212, 216, 0); }
+        }
+
+        /* Модальное окно поверх Canvas — размер около 3/4 экрана и серое оформление */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 9, 11, 0.82);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        .modal-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-card {
+            background: linear-gradient(180deg, #f4f4f5 0%, #e4e4e7 100%);
+            color: #18181b;
+            width: 75vw;
+            max-width: 960px;
+            height: 75vh;
+            max-height: 760px;
+            border-radius: 22px;
+            box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(161, 161, 170, 0.55);
+            overflow: hidden;
+            transform: translateY(22px) scale(0.96);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 768px) {
+            .modal-card {
+                width: 90vw;
+                height: 80vh;
+            }
+        }
+
+        .modal-backdrop.open .modal-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-top-accent {
+            height: 8px;
+            width: 100%;
+            flex-shrink: 0;
+            background: linear-gradient(90deg, #52525b, #a1a1aa, #71717a);
+        }
+
+        .modal-header {
+            padding: 24px 32px 18px 32px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            border-bottom: 1px solid #d4d4d8;
+            background: #e4e4e7;
+            flex-shrink: 0;
+        }
+
+        .station-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .station-number-pill {
+            background: #27272a;
+            color: #f4f4f5;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 999px;
+            letter-spacing: 0.03em;
+            border: 1px solid #71717a;
+        }
+
+        .station-status-pill {
+            background: #d4d4d8;
+            color: #27272a;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 999px;
+            border: 1px solid #a1a1aa;
+        }
+
+        .modal-title {
+            font-size: clamp(1.45rem, 2.6vw, 2rem);
+            font-weight: 800;
+            color: #18181b;
+            line-height: 1.25;
+        }
+
+        .modal-close-x {
+            background: #d4d4d8;
+            border: 1px solid #a1a1aa;
+            color: #27272a;
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            font-size: 1.45rem;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .modal-close-x:hover {
+            background: #a1a1aa;
+            color: #18181b;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 26px 32px;
+            font-size: clamp(1.05rem, 1.5vw, 1.2rem);
+            line-height: 1.72;
+            color: #27272a;
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .info-highlight-box {
+            background: #f4f4f5;
+            border-left: 5px solid #52525b;
+            border-top: 1px solid #d4d4d8;
+            border-right: 1px solid #d4d4d8;
+            border-bottom: 1px solid #d4d4d8;
+            border-radius: 0 14px 14px 0;
+            padding: 22px 24px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        .info-highlight-box p {
+            margin-bottom: 14px;
+        }
+
+        .info-highlight-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-highlight-box strong {
+            color: #18181b;
+            font-weight: 700;
+        }
+
+        .modal-footer {
+            padding: 16px 32px 22px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #d4d4d8;
+            border-top: 1px solid #a1a1aa;
+            flex-shrink: 0;
+        }
+
+        .esc-hint {
+            font-size: 0.86rem;
+            color: #3f3f46;
+        }
+
+        .btn-continue {
+            background: linear-gradient(135deg, #3f3f46 0%, #18181b 100%);
+            color: #f4f4f5;
+            border: 1px solid #71717a;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 14px rgba(24, 24, 27, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+
+        .btn-continue:hover {
+            background: linear-gradient(135deg, #52525b 0%, #27272a 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(24, 24, 27, 0.45);
+        }
+
+        .btn-continue:active {
+            transform: translateY(0);
+        }
+
+        /* =========================================================================
+           ПИКСЕЛЬНЫЙ СТАРТОВЫЙ ЭКРАН С КНОПКОЙ «СТАРТ» (В СЕРЫХ ОТТЕНКАХ)
+           ========================================================================= */
+        .start-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(39, 39, 42, 0.88) 0%, rgba(9, 9, 11, 0.96) 100%);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 150;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .start-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .pixel-start-box {
+            background: #27272a;
+            border: 4px solid #d4d4d8;
+            box-shadow:
+                0 0 0 4px #18181b,
+                0 0 0 8px #71717a,
+                0 24px 60px rgba(0, 0, 0, 0.85);
+            padding: 36px 32px;
+            max-width: 540px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            image-rendering: pixelated;
+        }
+
+        .pixel-start-box::before,
+        .pixel-start-box::after {
+            content: '✦';
+            position: absolute;
+            top: 12px;
+            color: #d4d4d8;
+            font-size: 16px;
+        }
+
+        .pixel-start-box::before { left: 14px; }
+        .pixel-start-box::after { right: 14px; }
+
+        .pixel-main-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(1rem, 2.6vw, 1.38rem);
+            line-height: 1.55;
+            color: #f4f4f5;
+            margin-bottom: 18px;
+            text-shadow: 3px 3px 0 #18181b;
+        }
+
+        .pixel-desc {
+            font-size: 0.98rem;
+            line-height: 1.55;
+            color: #d4d4d8;
+            margin-bottom: 28px;
+            background: rgba(24, 24, 27, 0.65);
+            padding: 14px 16px;
+            border: 2px solid rgba(161, 161, 170, 0.4);
+        }
+
+        .pixel-start-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(1rem, 2.4vw, 1.25rem);
+            color: #18181b;
+            background: #d4d4d8;
+            border: 4px solid #f4f4f5;
+            padding: 18px 42px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            box-shadow:
+                0 6px 0 #52525b,
+                0 12px 24px rgba(0, 0, 0, 0.65);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pixel-start-btn:hover {
+            background: #e4e4e7;
+            transform: translateY(-2px);
+            box-shadow:
+                0 8px 0 #52525b,
+                0 16px 28px rgba(212, 212, 216, 0.3);
+        }
+
+        .pixel-start-btn:active {
+            transform: translateY(4px);
+            box-shadow:
+                0 2px 0 #52525b,
+                0 4px 10px rgba(0, 0, 0, 0.6);
+        }
+
+        /* =========================================================================
+           ПРАЗДНИЧНОЕ ФИНАЛЬНОЕ ОКНО С КОНФЕТТИ, САЛЮТОМ И ПРИЗОМ
+           ========================================================================= */
+        .victory-backdrop {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(45, 22, 10, 0.88) 0%, rgba(14, 7, 3, 0.95) 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            overflow: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .victory-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Контейнер для конфетти и вспышек салюта на фоне */
+        .celebration-fx-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            top: -24px;
+            width: 10px;
+            height: 18px;
+            border-radius: 3px;
+            opacity: 0.92;
+            animation: confettiFall linear infinite;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-20px) rotate(0deg) scale(1);
+                opacity: 1;
+            }
+            85% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(105vh) rotate(720deg) scale(0.85);
+                opacity: 0;
+            }
+        }
+
+        .firework-burst {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            box-shadow:
+                0 -55px 0 3px #fbbf24,
+                39px -39px 0 3px #f97316,
+                55px 0 0 3px #fde047,
+                39px 39px 0 3px #10b981,
+                0 55px 0 3px #fb7185,
+                -39px 39px 0 3px #38bdf8,
+                -55px 0 0 3px #fbbf24,
+                -39px -39px 0 3px #a855f7;
+            animation: fireworkExplode 2.2s ease-out infinite;
+            opacity: 0;
+        }
+
+        @keyframes fireworkExplode {
+            0% {
+                transform: scale(0.15) rotate(0deg);
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            75% {
+                transform: scale(1.25) rotate(35deg);
+                opacity: 0.85;
+            }
+            100% {
+                transform: scale(1.5) rotate(50deg);
+                opacity: 0;
+            }
+        }
+
+        .victory-card {
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(165deg, #fffdf9 0%, #fef3c7 52%, #fde68a 100%);
+            color: #29180e;
+            width: 100%;
+            max-width: 580px;
+            border-radius: 26px;
+            padding: 32px 30px;
+            text-align: center;
+            border: 3px solid #f59e0b;
+            box-shadow:
+                0 28px 70px rgba(0, 0, 0, 0.82),
+                0 0 45px rgba(251, 191, 36, 0.45);
+            transform: scale(0.85) translateY(24px);
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .victory-backdrop.open .victory-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .victory-congrats {
+            font-size: clamp(1.35rem, 3vw, 1.85rem);
+            font-weight: 800;
+            color: #78350f;
+            letter-spacing: -0.02em;
+            margin-bottom: 14px;
+        }
+
+        .trophy-showcase {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 124px;
+            height: 124px;
+            margin: 6px auto 16px auto;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fffbeb 0%, #fde68a 65%, #f59e0b 100%);
+            border: 4px solid #ffffff;
+            box-shadow:
+                0 12px 28px rgba(180, 83, 9, 0.35),
+                0 0 30px rgba(251, 191, 36, 0.65);
+            animation: trophyFloat 2.6s ease-in-out infinite;
+        }
+
+        @keyframes trophyFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-7px) scale(1.05); }
+        }
+
+        .trophy-emoji {
+            font-size: 68px;
+            line-height: 1;
+            filter: drop-shadow(0 6px 10px rgba(120, 53, 15, 0.35));
+        }
+
+        .prize-rank-box {
+            background: linear-gradient(135deg, #3b1e0e 0%, #241107 100%);
+            color: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            font-size: clamp(0.98rem, 2.2vw, 1.15rem);
+            font-weight: 700;
+            line-height: 1.45;
+            box-shadow: 0 8px 20px rgba(41, 20, 10, 0.25);
+        }
+
+        .prize-rank-box span {
+            color: #fbbf24;
+        }
+
+        .victory-description {
+            font-size: 0.98rem;
+            line-height: 1.62;
+            color: #4a2c18;
+            margin-bottom: 24px;
+            background: rgba(255, 255, 255, 0.72);
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(217, 119, 6, 0.25);
+        }
+
+        .btn-restart-game {
+            background: linear-gradient(135deg, #d97706 0%, #92400e 100%);
+            color: #ffffff;
+            border: 2px solid #fef3c7;
+            padding: 14px 32px;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 24px rgba(146, 64, 14, 0.42);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+        }
+
+        .btn-restart-game:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+            box-shadow: 0 14px 28px rgba(146, 64, 14, 0.52);
+        }
+
+        .btn-restart-game:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Пиксельный стартовый экран с кнопкой СТАРТ -->
+    <div class="start-overlay" id="startOverlay">
+        <div class="pixel-start-box">
+            <h2 class="pixel-main-title">Санкт-Петербург:<br>Интерактивное путешествие</h2>
+            <p class="pixel-desc">
+                Пройди вдоль вечерних набережных и садов Невы, изучи все 9 станций о Северной столице и заслужи почётное звание эксперта!
+            </p>
+            <button class="pixel-start-btn" id="startGameBtn">▶ СТАРТ</button>
+        </div>
+    </div>
+
+    <!-- Шапка игры с заголовком, инструкцией и счетчиком прогресса -->
+    <header class="game-header">
+        <div class="title-block">
+            <div class="title-row">
+                <span class="spb-badge">СПБ • 1703</span>
+                <h1 class="project-title">Санкт-Петербург: Интерактивное путешествие</h1>
+            </div>
+            <p class="controls-hint">
+                Управление: <span class="key-cap">W</span><span class="key-cap">A</span><span class="key-cap">S</span><span class="key-cap">D</span> или <span class="key-cap">↑</span><span class="key-cap">↓</span><span class="key-cap">←</span><span class="key-cap">→</span> — иди направо по тропе и нажми <span class="key-cap">E</span> у станции
+            </p>
+        </div>
+
+        <div class="progress-container" title="Количество изученных станций">
+            <div class="progress-text">Изучено станций: <span id="visitedCount">0</span> / 9</div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Игровая область с Canvas -->
+    <main class="canvas-wrapper" id="canvasWrapper">
+        <div class="completion-banner" id="completionBanner">
+            <span>🏛️</span> Все 9 станций Санкт-Петербурга успешно изучены!
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Сенсорное управление для смартфонов и планшетов -->
+        <div class="touch-controls">
+            <div class="dpad">
+                <div></div>
+                <button class="dpad-btn" data-dir="up" aria-label="Вверх">▲</button>
+                <div></div>
+                <button class="dpad-btn" data-dir="left" aria-label="Влево">◀</button>
+                <div></div>
+                <button class="dpad-btn" data-dir="right" aria-label="Вправо">▶</button>
+                <div></div>
+                <button class="dpad-btn" data-dir="down" aria-label="Вниз">▼</button>
+                <div></div>
+            </div>
+            <button class="action-btn-touch" id="touchInteractBtn">Нажми E</button>
+        </div>
+    </main>
+
+    <!-- Модальное окно с информацией о станции -->
+    <div class="modal-backdrop" id="stationModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card" id="modalCard">
+            <div class="modal-top-accent" id="modalTopAccent"></div>
+            <div class="modal-header">
+                <div>
+                    <div class="station-meta">
+                        <span class="station-number-pill" id="modalStationNum">СТАНЦИЯ 1 / 9</span>
+                        <span class="station-status-pill">✓ Изучено</span>
+                    </div>
+                    <h2 class="modal-title" id="modalTitle">Выбор региона</h2>
+                </div>
+                <button class="modal-close-x" id="modalCloseX" aria-label="Закрыть окно" title="Закрыть (Esc)">×</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="info-highlight-box" id="modalDescription">
+                    <!-- Сюда подставляется структурированный текст станции -->
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <span class="esc-hint">Нажмите <kbd>Esc</kbd> для закрытия</span>
+                <button class="btn-continue" id="modalContinueBtn">
+                    Продолжить путь <span>→</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Финальное праздничное модальное окно с призом и салютом/конфетти -->
+    <div class="victory-backdrop" id="victoryModal" role="dialog" aria-modal="true" aria-labelledby="victoryCongratsTitle">
+        <div class="celebration-fx-layer" id="celebrationFxLayer"></div>
+        <div class="victory-card">
+            <h2 class="victory-congrats" id="victoryCongratsTitle">Поздравляем! Вы прошли игру!</h2>
+
+            <div class="trophy-showcase" aria-hidden="true">
+                <span class="trophy-emoji">🏆</span>
+            </div>
+
+            <div class="prize-rank-box">
+                Ваш приз: <span>Звание «Почетный Эксперт по Санкт-Петербургу»</span> 🎖️
+            </div>
+
+            <p class="victory-description">
+                Вы успешно изучили все 9 аспектов развития региона: от географии и экономики до культурного наследия и нацпроектов. Санкт-Петербург — это город, где история встречается с будущим. Теперь вы знаете о нем всё!
+            </p>
+
+            <button class="btn-restart-game" id="restartGameBtn">
+                <span>🔄</span> Пройти заново
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * =========================================================================
+         * ДАННЫЕ 9 СТАНЦИЙ САНКТ-ПЕТЕРБУРГА (ПОСЛЕДОВАТЕЛЬНЫЙ МАРШРУТ СЛЕВА НАПРАВО)
+         * =========================================================================
+         */
+        const STATIONS_DATA = [
+            {
+                id: 1,
+                title: "Выбор региона",
+                icon: "🏛️",
+                color: "#e09f5a",
+                text: "Санкт-Петербург — уникальный субъект РФ, город федерального значения. Актуальность: культурная столица, крупнейший экономический и научный центр."
+            },
+            {
+                id: 2,
+                title: "География",
+                icon: "🧭",
+                color: "#d97706",
+                text: "Расположен на берегах Невы. Часовой пояс: МСК (UTC+3). Плотность населения: очень высокая (~3800 чел/кв.км). Климат: морской, переходный к континентальному, частые дожди."
+            },
+            {
+                id: 3,
+                title: "Экономика",
+                icon: "⚓",
+                color: "#c26a3b",
+                text: "Конкурентные преимущества: выход к Балтийскому морю, мощный научный потенциал. Отрасли специализации: судостроение, энергомашиностроение, туризм, IT."
+            },
+            {
+                id: 4,
+                title: "Идентичность",
+                icon: "🌉",
+                color: "#fbbf24",
+                text: "Культурное наследие: Эрмитаж, Русский музей. Символы: Медный всадник, кораблик на шпиле Адмиралтейства, разводные мосты."
+            },
+            {
+                id: 5,
+                title: "Герои региона",
+                icon: "📜",
+                color: "#e88d67",
+                text: "Достижения науки (Д.И. Менделеев, И.П. Павлов), культуры (А.С. Пушкин, Ф.М. Достоевский), спорта (множество олимпийских чемпионов)."
+            },
+            {
+                id: 6,
+                title: "Власть",
+                icon: "⚖️",
+                color: "#d49b54",
+                text: "Взаимодействие федеральных, региональных и местных органов. Губернатор (А.Д. Беглов), Правительство СПб, Законодательное собрание, муниципалитеты."
+            },
+            {
+                id: 7,
+                title: "Нацпроекты",
+                icon: "🏗️",
+                color: "#ca8a04",
+                text: "Реализация нацпроектов («Образование», «Здравоохранение», «Жилье и городская среда»). Пример: строительство новых школ и больниц, благоустройство парков."
+            },
+            {
+                id: 8,
+                title: "Вызовы и риски",
+                icon: "🛡️",
+                color: "#dc6b4a",
+                text: "Исторические вызовы (блокада, наводнения). Актуальные проблемы: транспортная загруженность, износ инфраструктуры, сохранение исторического центра."
+            },
+            {
+                id: 9,
+                title: "Пути развития",
+                icon: "🚀",
+                color: "#f59e0b",
+                text: "Меры улучшения: цифровизация экономики, развитие туризма, обновление транспорта. Ресурсы: высококвалифицированные кадры, инвестиции, культурный капитал."
+            }
+        ];
+
+        /**
+         * =========================================================================
+         * ИНИЦИАЛИЗАЦИЯ CANVAS, МИРА И СОСТОЯНИЙ ИГРЫ
+         * =========================================================================
+         */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvasWrapper');
+
+        // Элементы интерфейса и модального окна
+        const modalBackdrop = document.getElementById('stationModal');
+        const modalTopAccent = document.getElementById('modalTopAccent');
+        const modalStationNum = document.getElementById('modalStationNum');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDescription = document.getElementById('modalDescription');
+        const modalCloseX = document.getElementById('modalCloseX');
+        const modalContinueBtn = document.getElementById('modalContinueBtn');
+        const visitedCountEl = document.getElementById('visitedCount');
+        const progressBarFill = document.getElementById('progressBarFill');
+        const completionBanner = document.getElementById('completionBanner');
+        const touchInteractBtn = document.getElementById('touchInteractBtn');
+
+        // Элементы стартового экрана и финального окна победы
+        const startOverlay = document.getElementById('startOverlay');
+        const startGameBtn = document.getElementById('startGameBtn');
+        const victoryModal = document.getElementById('victoryModal');
+        const celebrationFxLayer = document.getElementById('celebrationFxLayer');
+        const restartGameBtn = document.getElementById('restartGameBtn');
+
+        // Размеры вьюпорта (экрана) и длинного горизонтального мира
+        let viewWidth = 800;
+        let viewHeight = 600;
+        const WORLD_WIDTH = 5100; // Длинный горизонтальный уровень (~5100 px)
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        // Состояние камеры для плавного горизонтального скроллинга
+        const camera = {
+            x: 0,
+            targetX: 0
+        };
+
+        // Состояние клавиш
+        const keys = {
+            up: false,
+            down: false,
+            left: false,
+            right: false
+        };
+
+        // Состояния стартового экрана, модального окна и финала
+        let isGameStarted = false;
+        let isModalOpen = false;
+        let activeStation = null;
+        let hasShownVictoryModal = false; // Флаг однократного показа финального приза
+        let isVictoryState = false;       // Блокировка движения персонажа после победы
+
+        // Объект игрока (персонаж в стиле чиби)
+        const player = {
+            x: 220,
+            y: 350,
+            normY: 0.62,      // Относительная координата Y для адаптации при ресайзе
+            radius: 18,
+            speed: 295,       // Пикселей в секунду
+            facing: 1,        // 1 - вправо, -1 - влево
+            walkPhase: 0,     // Фаза анимации ходьбы
+            isMoving: false
+        };
+
+        // Массив 9 станций с координатами вдоль извилистой горизонтальной дорожки
+        const stations = STATIONS_DATA.map((item, idx) => ({
+            ...item,
+            x: 360 + idx * 535, // Смещаем от крупных достопримечательностей, чтобы станции их не загораживали
+            y: 0,
+            size: 56,
+            interactRadius: 74,
+            visited: false,
+            pulseOffset: item.id * 0.75
+        }));
+
+        // Координаты X каналов/проток Невы, через которые перекинуты деревянные мостики
+        const canalXPositions = [1215, 2275, 3335, 4395];
+        const CANAL_WIDTH = 56;
+        const BRIDGE_HALF_HEIGHT = 24;
+
+        // Плавающие по каналам и по большой Неве суда (теплоходы, парусники, прогулочные катера)
+        const canalVessels = canalXPositions.flatMap((cx, cIdx) => [
+            {
+                canalX: cx,
+                dir: cIdx % 2 === 0 ? 1 : -1,
+                speed: 24 + (cIdx % 3) * 6,
+                progress: (cIdx * 0.27) % 1,
+                kind: cIdx % 2 === 0 ? 'tram' : 'yacht'
+            },
+            {
+                canalX: cx,
+                dir: cIdx % 2 === 0 ? -1 : 1,
+                speed: 19 + (cIdx % 2) * 7,
+                progress: (0.52 + cIdx * 0.19) % 1,
+                kind: cIdx % 2 === 0 ? 'barge' : 'tram'
+            }
+        ]);
+
+        // Крупные суда, идущие по широкой Неве вдоль набережной на горизонте
+        const nevaShips = Array.from({ length: 7 }, (_, i) => ({
+            x: 350 + i * 740,
+            dir: i % 2 === 0 ? 1 : -1,
+            speed: 22 + (i % 3) * 8,
+            type: i % 3 === 0 ? 'sailboat' : (i % 3 === 1 ? 'cruise' : 'tug')
+        }));
+
+        // Декоративные звезды на тёплом тёмно-шоколадном вечернем небе
+        const stars = Array.from({ length: 95 }, () => ({
+            wx: Math.random() * WORLD_WIDTH,
+            ny: Math.random() * 0.21,
+            size: Math.random() * 2 + 1,
+            blinkSpeed: Math.random() * 2 + 1.2,
+            phase: Math.random() * Math.PI * 2
+        }));
+
+        // Падающие осенние/вечерние золотисто-коричневые листья и искры фонарей
+        const ambientSpecks = Array.from({ length: 48 }, () => ({
+            wx: Math.random() * WORLD_WIDTH,
+            ny: 0.22 + Math.random() * 0.75,
+            size: 2 + Math.random() * 2.5,
+            driftX: (Math.random() - 0.3) * 14,
+            driftY: 6 + Math.random() * 10,
+            phase: Math.random() * Math.PI * 2
+        }));
+
+        // 8 знаковых петербургских достопримечательностей вдоль маршрута (за дорожкой, привязаны к тематике станций)
+        const LANDMARKS = [
+            { id: 'admiralty', x: 450, title: 'Адмиралтейство' },
+            { id: 'isaac', x: 960, title: 'Исаакиевский собор' },
+            { id: 'bronze_horseman', x: 1500, title: 'Медный всадник' },
+            { id: 'hermitage', x: 2040, title: 'Зимний дворец (Эрмитаж)' },
+            { id: 'spilled_blood', x: 2620, title: 'Спас на Крови' },
+            { id: 'rostral', x: 3180, title: 'Ростральные колонны' },
+            { id: 'peter_paul', x: 3760, title: 'Петропавловская крепость' },
+            { id: 'palace_bridge', x: 4395, title: 'Разводной Дворцовый мост' },
+            { id: 'lakhta', x: 4880, title: 'Лахта Центр' }
+        ];
+
+        // Фоновая застройка петербургских набережных (доходные дома с мансардами и арками)
+        const skylineBuildings = [];
+        let cursorX = 0;
+        const buildingStyles = ['mansion', 'tenement', 'arcade', 'manor'];
+        let bIndex = 0;
+        while (cursorX < WORLD_WIDTH + 240) {
+            const style = buildingStyles[bIndex % buildingStyles.length];
+            const w = style === 'arcade' ? 165 : (style === 'mansion' ? 145 : 120);
+            const h = style === 'tenement' ? 52 : (style === 'mansion' ? 44 : 38);
+            skylineBuildings.push({
+                x: cursorX,
+                w,
+                h,
+                style,
+                shade: bIndex % 2 === 0 ? '#2b180e' : '#361f13',
+                trim: bIndex % 2 === 0 ? '#6e4226' : '#855130'
+            });
+            cursorX += w + 18;
+            bIndex++;
+        }
+
+        // Генерация богатой зелени (сады, деревья, кустарники, клумбы) и парковой инфраструктуры за пределами дорожки
+        const worldDecorations = [];
+        function initWorldScenery() {
+            worldDecorations.length = 0;
+            // Детерминированный псевдослучайный генератор для красивой расстановки парков и скверов
+            let seed = 1703;
+            const rand = () => {
+                seed = (seed * 16807) % 2147483647;
+                return (seed - 1) / 2147483646;
+            };
+
+            const treePalettes = [
+                { dark: '#1a2e22', mid: '#264231', light: '#3a6149', autumn: '#b4692e' }, // Глубокий петербургский изумруд
+                { dark: '#24301c', mid: '#364729', light: '#4d633b', autumn: '#c97d36' }, // Оливково-парковый
+                { dark: '#362314', mid: '#54351c', light: '#7a4d28', autumn: '#d98a3c' }, // Тёплый осенний каштан
+                { dark: '#1e2c26', mid: '#2f453b', light: '#456355', autumn: '#a85d2b' }  // Хвойно-лиственный
+            ];
+
+            // Проходим вдоль всей трассы более плотным шагом и размещаем деревья и кусты в зелёных зонах подальше от тропы
+            for (let x = 140; x < WORLD_WIDTH - 130; x += 28) {
+                // Пропускаем русла каналов
+                if (canalXPositions.some(cx => Math.abs(x - cx) < 62)) continue;
+
+                // Не ставим деревья и кусты рядом с названиями и корпусами достопримечательностей
+                const nearLandmarkOrLabel = LANDMARKS.some(lm => Math.abs(x - lm.x) < 145);
+
+                // Не ставим деревья и кусты рядом с карточками и названиями станций
+                const nearStationOrLabel = stations.some(st => Math.abs(x - st.x) < 102);
+
+                // --- ВЕРХНЯЯ ЗЕЛЁНАЯ ПОЛОСА (подальше от самой дороги, ближе к газону) ---
+                const rTop = rand();
+                if (!nearLandmarkOrLabel && !nearStationOrLabel) {
+                    if (rTop < 0.76) {
+                        worldDecorations.push({
+                            type: 'tree',
+                            x: x + (rand() - 0.5) * 18,
+                            side: -1,
+                            offsetFromPath: 68 + rand() * 38,
+                            scale: 0.86 + rand() * 0.42,
+                            palette: treePalettes[Math.floor(rand() * treePalettes.length)]
+                        });
+                    } else if (rTop < 0.92) {
+                        worldDecorations.push({
+                            type: 'bush_cluster',
+                            x: x + (rand() - 0.5) * 14,
+                            side: -1,
+                            offsetFromPath: 62 + rand() * 24,
+                            scale: 0.82 + rand() * 0.35,
+                            palette: treePalettes[Math.floor(rand() * treePalettes.length)]
+                        });
+                    } else {
+                        worldDecorations.push({
+                            type: 'bench_and_hedge',
+                            x: x,
+                            side: -1,
+                            offsetFromPath: 64
+                        });
+                    }
+                }
+
+                // --- НИЖНЯЯ ЗЕЛЁНАЯ ПОЛОСА (на газоне ниже дорожки, подальше от края тропы) ---
+                const rBot = rand();
+                if (!nearLandmarkOrLabel && !nearStationOrLabel) {
+                    if (rBot < 0.80) {
+                        worldDecorations.push({
+                            type: 'tree',
+                            x: x + (rand() - 0.5) * 20,
+                            side: 1,
+                            offsetFromPath: 74 + rand() * 54,
+                            scale: 0.88 + rand() * 0.44,
+                            palette: treePalettes[Math.floor(rand() * treePalettes.length)]
+                        });
+                    } else if (rBot < 0.94) {
+                        worldDecorations.push({
+                            type: 'bush_cluster',
+                            x: x + (rand() - 0.5) * 16,
+                            side: 1,
+                            offsetFromPath: 66 + rand() * 28,
+                            scale: 0.84 + rand() * 0.35,
+                            palette: treePalettes[Math.floor(rand() * treePalettes.length)]
+                        });
+                    } else {
+                        worldDecorations.push({
+                            type: 'flowerbed',
+                            x: x,
+                            side: 1,
+                            offsetFromPath: 68
+                        });
+                    }
+                }
+            }
+        }
+        initWorldScenery();
+
+        // Частицы при открытии новой станции
+        let particles = [];
+
+        // Фиксированные позиции уличных фонарей в мировых координатах
+        const streetLamps = [];
+        function initStreetLamps() {
+            streetLamps.length = 0;
+            const lampSpacing = 265;
+            let idx = 0;
+            for (let lx = 220; lx <= WORLD_WIDTH - 180; lx += lampSpacing) {
+                idx++;
+                if (canalXPositions.some(cx => Math.abs(lx - cx) < 48)) continue;
+                const side = (idx % 2 === 0) ? -34 : 34;
+                streetLamps.push({ x: lx, side });
+            }
+        }
+        initStreetLamps();
+
+        /**
+         * =========================================================================
+         * ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ КООРДИНАТ, ФИЗИКИ И УПРАВЛЕНИЯ
+         * =========================================================================
+         */
+        function clamp(val, min, max) {
+            return Math.max(min, Math.min(max, val));
+        }
+
+        // Проверка коллизии с водой каналов (пройти через канал можно только по деревянному мостику)
+        function isWaterBlocked(wx, wy) {
+            const halfWaterW = CANAL_WIDTH / 2 + 12; // Учитываем ширину воды и радиус персонажа
+            for (const cx of canalXPositions) {
+                if (Math.abs(wx - cx) < halfWaterW) {
+                    const bridgeY = getPathCenterY(cx);
+                    // Если персонаж вне настила мостика по вертикали — путь преграждает вода
+                    if (Math.abs(wy - bridgeY) > BRIDGE_HALF_HEIGHT - 6) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function getHorizonY() {
+            return Math.max(95, Math.min(viewHeight * 0.25, 175));
+        }
+
+        function getPathCenterY(x) {
+            const horizonY = getHorizonY();
+            const minSafeY = horizonY + 86;
+            const maxSafeY = viewHeight - 86;
+            const baseY = (minSafeY + maxSafeY) * 0.5;
+            const amp = Math.max(18, Math.min(48, (maxSafeY - minSafeY) * 0.26));
+            return clamp(
+                baseY + Math.sin(x * 0.0042) * amp + Math.cos(x * 0.0095) * (amp * 0.35),
+                minSafeY,
+                maxSafeY
+            );
+        }
+
+        function updateStationPositions() {
+            stations.forEach((st, idx) => {
+                const pathY = getPathCenterY(st.x);
+                // Размещаем станции ниже тропы (или в безопасной зоне), чтобы они не загораживали достопримечательности сверху
+                const offset = (idx % 2 === 0) ? 38 : 48;
+                st.y = clamp(pathY + offset, getHorizonY() + 68, viewHeight - 54);
+            });
+        }
+
+        function resizeCanvas() {
+            const rect = wrapper.getBoundingClientRect();
+            viewWidth = Math.max(320, rect.width);
+            viewHeight = Math.max(320, rect.height);
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(viewWidth * dpr);
+            canvas.height = Math.floor(viewHeight * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            updateStationPositions();
+            player.y = clamp(player.normY * viewHeight, getHorizonY() + 24, viewHeight - 30);
+        }
+
+        function spawnParticles(x, y, color) {
+            for (let i = 0; i < 24; i++) {
+                const angle = (Math.PI * 2 * i) / 24 + (Math.random() - 0.5) * 0.3;
+                const speed = 45 + Math.random() * 110;
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 20,
+                    size: 3 + Math.random() * 4,
+                    color: i % 2 === 0 ? color : '#fde68a',
+                    life: 1
+                });
+            }
+        }
+
+        function getClosestInteractableStation() {
+            let closest = null;
+            let bestDist = Infinity;
+            for (const st of stations) {
+                const dist = Math.hypot(player.x - st.x, player.y - st.y);
+                if (dist <= st.interactRadius && dist < bestDist) {
+                    bestDist = dist;
+                    closest = st;
+                }
+            }
+            return closest;
+        }
+
+        function updateProgressUI() {
+            const visitedCount = stations.filter(s => s.visited).length;
+            visitedCountEl.textContent = visitedCount;
+            progressBarFill.style.width = `${(visitedCount / stations.length) * 100}%`;
+        }
+
+        // Генерация конфетти и залпов салюта для финального окна
+        function launchVictoryCelebration() {
+            celebrationFxLayer.innerHTML = '';
+            const colors = ['#fbbf24', '#f59e0b', '#10b981', '#fb7185', '#38bdf8', '#fde047', '#a855f7'];
+
+            for (let i = 0; i < 65; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = `${Math.random() * 100}%`;
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.width = `${7 + Math.random() * 7}px`;
+                piece.style.height = `${12 + Math.random() * 10}px`;
+                piece.style.animationDuration = `${2.6 + Math.random() * 2.8}s`;
+                piece.style.animationDelay = `${Math.random() * 1.8}s`;
+                celebrationFxLayer.appendChild(piece);
+            }
+
+            const bursts = [
+                { left: '16%', top: '22%', delay: '0s' },
+                { left: '84%', top: '20%', delay: '0.6s' },
+                { left: '22%', top: '76%', delay: '1.1s' },
+                { left: '80%', top: '74%', delay: '1.6s' }
+            ];
+            bursts.forEach(b => {
+                const fw = document.createElement('div');
+                fw.className = 'firework-burst';
+                fw.style.left = b.left;
+                fw.style.top = b.top;
+                fw.style.animationDelay = b.delay;
+                celebrationFxLayer.appendChild(fw);
+            });
+        }
+
+        function showVictoryModalOnce() {
+            if (hasShownVictoryModal) return;
+            hasShownVictoryModal = true;
+            isVictoryState = true;
+            keys.up = keys.down = keys.left = keys.right = false;
+            player.isMoving = false;
+            launchVictoryCelebration();
+            victoryModal.classList.add('open');
+        }
+
+        function startGame() {
+            isGameStarted = true;
+            startOverlay.classList.add('hidden');
+        }
+
+        function openStationModal(station) {
+            if (!station || isModalOpen || !isGameStarted || isVictoryState) return;
+            isModalOpen = true;
+            activeStation = station;
+
+            keys.up = keys.down = keys.left = keys.right = false;
+            player.isMoving = false;
+
+            if (!station.visited) {
+                station.visited = true;
+                updateProgressUI();
+                spawnParticles(station.x, station.y, station.color);
+            }
+
+            modalTopAccent.style.background = 'linear-gradient(90deg, #52525b, #a1a1aa, #71717a)';
+            modalStationNum.textContent = `СТАНЦИЯ ${station.id} / ${stations.length}`;
+            modalTitle.textContent = station.title;
+
+            const sentences = station.text.split('. ').filter(Boolean);
+            modalDescription.innerHTML = sentences.map(sentence => {
+                const clean = sentence.endsWith('.') ? sentence : `${sentence}.`;
+                const colonIdx = clean.indexOf(':');
+                if (colonIdx > 0 && colonIdx < 36) {
+                    const label = clean.slice(0, colonIdx + 1);
+                    const rest = clean.slice(colonIdx + 1);
+                    return `<p><strong>${label}</strong>${rest}</p>`;
+                }
+                return `<p>${clean}</p>`;
+            }).join('');
+
+            modalBackdrop.classList.add('open');
+        }
+
+        function closeStationModal() {
+            if (!isModalOpen) return;
+            isModalOpen = false;
+            activeStation = null;
+            modalBackdrop.classList.remove('open');
+
+            // Проверяем, посещены ли все 9 станций после закрытия окна 9-й изученной станции
+            const visitedCount = stations.filter(s => s.visited).length;
+            if (visitedCount === stations.length && !hasShownVictoryModal) {
+                showVictoryModalOnce();
+            }
+        }
+
+        // Обработка клавиатуры (WASD, русская раскладка ЦФЫВ, стрелки, E/У, Escape)
+        window.addEventListener('keydown', (e) => {
+            const code = e.code;
+            const key = e.key.toLowerCase();
+
+            // Запуск игры по Enter или Пробелу со стартового экрана
+            if (!isGameStarted) {
+                if (code === 'Enter' || code === 'Space') {
+                    e.preventDefault();
+                    startGame();
+                }
+                return;
+            }
+
+            if (isVictoryState) return;
+
+            if (code === 'Escape') {
+                if (isModalOpen) {
+                    e.preventDefault();
+                    closeStationModal();
+                }
+                return;
+            }
+
+            if (code === 'KeyE' || key === 'e' || key === 'у') {
+                if (isModalOpen) {
+                    e.preventDefault();
+                    closeStationModal();
+                } else {
+                    const target = getClosestInteractableStation();
+                    if (target) {
+                        e.preventDefault();
+                        openStationModal(target);
+                    }
+                }
+                return;
+            }
+
+            if (isModalOpen) return;
+
+            if (code === 'KeyW' || code === 'ArrowUp' || key === 'ц') keys.up = true;
+            if (code === 'KeyS' || code === 'ArrowDown' || key === 'ы') keys.down = true;
+            if (code === 'KeyA' || code === 'ArrowLeft' || key === 'ф') keys.left = true;
+            if (code === 'KeyD' || code === 'ArrowRight' || key === 'в') keys.right = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+            const code = e.code;
+            const key = e.key.toLowerCase();
+
+            if (code === 'KeyW' || code === 'ArrowUp' || key === 'ц') keys.up = false;
+            if (code === 'KeyS' || code === 'ArrowDown' || key === 'ы') keys.down = false;
+            if (code === 'KeyA' || code === 'ArrowLeft' || key === 'ф') keys.left = false;
+            if (code === 'KeyD' || code === 'ArrowRight' || key === 'в') keys.right = false;
+        });
+
+        // События стартовой кнопки, закрытия модального окна и перезапуска игры
+        startGameBtn.addEventListener('click', startGame);
+        restartGameBtn.addEventListener('click', () => location.reload());
+        modalCloseX.addEventListener('click', closeStationModal);
+        modalContinueBtn.addEventListener('click', closeStationModal);
+        modalBackdrop.addEventListener('click', (e) => {
+            if (e.target === modalBackdrop) closeStationModal();
+        });
+
+        // Сенсорное управление для мобильных устройств
+        document.querySelectorAll('.dpad-btn').forEach(btn => {
+            const dir = btn.dataset.dir;
+            const press = (e) => {
+                e.preventDefault();
+                if (isGameStarted && !isModalOpen && !isVictoryState) {
+                    keys[dir] = true;
+                    btn.classList.add('active');
+                }
+            };
+            const release = (e) => {
+                e.preventDefault();
+                keys[dir] = false;
+                btn.classList.remove('active');
+            };
+            btn.addEventListener('touchstart', press, { passive: false });
+            btn.addEventListener('touchend', release);
+            btn.addEventListener('touchcancel', release);
+            btn.addEventListener('mousedown', press);
+            btn.addEventListener('mouseup', release);
+            btn.addEventListener('mouseleave', release);
+        });
+
+        touchInteractBtn.addEventListener('click', () => {
+            if (!isGameStarted || isVictoryState) return;
+            if (isModalOpen) {
+                closeStationModal();
+            } else {
+                const target = getClosestInteractableStation();
+                if (target) openStationModal(target);
+            }
+        });
+
+        function update(dt) {
+            // Обновление частиц
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 120 * dt;
+                p.life -= dt * 1.4;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            const nearby = getClosestInteractableStation();
+            if (nearby && isGameStarted && !isModalOpen && !isVictoryState) {
+                touchInteractBtn.classList.add('ready');
+            } else {
+                touchInteractBtn.classList.remove('ready');
+            }
+
+            // Останавливаем персонажа до старта игры, при открытом окне станции или после победы
+            if (!isGameStarted || isModalOpen || isVictoryState) {
+                player.isMoving = false;
+                return;
+            }
+
+            // Обновляем движение судов по Неве на горизонте
+            nevaShips.forEach(ship => {
+                ship.x += ship.dir * ship.speed * dt;
+                if (ship.dir === 1 && ship.x > WORLD_WIDTH + 120) ship.x = -120;
+                if (ship.dir === -1 && ship.x < -120) ship.x = WORLD_WIDTH + 120;
+            });
+
+            // Обновляем движение речных трамвайчиков и катеров в поперечных каналах
+            const horizonY = getHorizonY();
+            const waterSpan = Math.max(160, viewHeight - horizonY + 80);
+            canalVessels.forEach(vessel => {
+                vessel.progress += (vessel.speed / waterSpan) * dt;
+                if (vessel.progress > 1) vessel.progress -= 1;
+            });
+
+            let dx = 0;
+            let dy = 0;
+            if (keys.left) dx -= 1;
+            if (keys.right) dx += 1;
+            if (keys.up) dy -= 1;
+            if (keys.down) dy += 1;
+
+            const minY = horizonY + 24;
+            const maxY = viewHeight - 30;
+
+            if (dx !== 0 || dy !== 0) {
+                const len = Math.hypot(dx, dy);
+                dx /= len;
+                dy /= len;
+
+                if (dx > 0.05) player.facing = 1;
+                else if (dx < -0.05) player.facing = -1;
+
+                // Раздельная проверка коллизий по X и Y, чтобы персонаж плавно скользил вдоль берега канала
+                const nextX = clamp(player.x + dx * player.speed * dt, 140, WORLD_WIDTH - 140);
+                if (!isWaterBlocked(nextX, player.y)) {
+                    player.x = nextX;
+                }
+
+                const nextY = clamp(player.y + dy * player.speed * dt, minY, maxY);
+                if (!isWaterBlocked(player.x, nextY)) {
+                    player.y = nextY;
+                }
+
+                player.isMoving = true;
+                player.walkPhase += dt * 11;
+            } else {
+                player.isMoving = false;
+            }
+
+            // Коллизии с границами игрового мира и выталкивание на берег при ресайзе экрана
+            player.x = clamp(player.x, 140, WORLD_WIDTH - 140);
+            player.y = clamp(player.y, minY, maxY);
+            if (isWaterBlocked(player.x, player.y)) {
+                player.y = getPathCenterY(player.x);
+            }
+            player.normY = player.y / viewHeight;
+
+            // Плавное слежение камеры за персонажем по горизонтали
+            const maxCamX = Math.max(0, WORLD_WIDTH - viewWidth);
+            camera.targetX = clamp(player.x - viewWidth * 0.36, 0, maxCamX);
+            camera.x += (camera.targetX - camera.x) * Math.min(1, dt * 7);
+        }
+
+        function drawWarmBrownBackground(time) {
+            const horizonY = getHorizonY();
+
+            // 1. Сероватое вечернее небо Петербурга
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
+            skyGrad.addColorStop(0, '#27272a');
+            skyGrad.addColorStop(0.55, '#3f3f46');
+            skyGrad.addColorStop(1, '#52525b');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, viewWidth, horizonY);
+
+            // Серовато-серебристая луна и мерцающие звёзды
+            const moonX = viewWidth * 0.82;
+            const moonY = horizonY * 0.38;
+            const moonGlow = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, 54);
+            moonGlow.addColorStop(0, 'rgba(228, 228, 231, 0.38)');
+            moonGlow.addColorStop(1, 'rgba(228, 228, 231, 0)');
+            ctx.fillStyle = moonGlow;
+            ctx.beginPath();
+            ctx.arc(moonX, moonY, 54, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#e4e4e7';
+            ctx.beginPath();
+            ctx.arc(moonX, moonY, 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            stars.forEach(st => {
+                const sx = ((st.wx - camera.x * 0.2) % viewWidth + viewWidth) % viewWidth;
+                const sy = st.ny * viewHeight;
+                const alpha = 0.3 + 0.45 * Math.sin(time * st.blinkSpeed + st.phase);
+                ctx.fillStyle = `rgba(228, 228, 231, ${alpha.toFixed(2)})`;
+                ctx.fillRect(sx, sy, st.size, st.size);
+            });
+
+            // 2. Тёмно-шоколадная земля набережной и парков ниже горизонта
+            const groundGrad = ctx.createLinearGradient(0, horizonY, 0, viewHeight);
+            groundGrad.addColorStop(0, '#24140b');
+            groundGrad.addColorStop(0.5, '#1c0f08');
+            groundGrad.addColorStop(1, '#140a05');
+            ctx.fillStyle = groundGrad;
+            ctx.fillRect(0, horizonY, viewWidth, viewHeight - horizonY);
+
+            // 3. Панорама зданий Петербурга в сероватых тонах темнее неба (параллакс 0.45)
+            ctx.save();
+            const parallaxOffset = camera.x * 0.45;
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(0, horizonY - 14, viewWidth, 16);
+
+            skylineBuildings.forEach((b, idx) => {
+                const sx = b.x - parallaxOffset;
+                if (sx + b.w < -60 || sx > viewWidth + 60) return;
+
+                ctx.fillStyle = idx % 2 === 0 ? '#1c1c1f' : '#222226';
+                ctx.fillRect(sx, horizonY - b.h, b.w, b.h);
+
+                // Карниз крыши и аттик доходного дома
+                ctx.fillStyle = '#3f3f46';
+                ctx.fillRect(sx - 2, horizonY - b.h, b.w + 4, 3);
+                if (b.style === 'tenement' || b.style === 'mansion') {
+                    ctx.fillStyle = idx % 2 === 0 ? '#1c1c1f' : '#222226';
+                    ctx.fillRect(sx + b.w * 0.3, horizonY - b.h - 7, b.w * 0.4, 7);
+                    ctx.fillStyle = '#3f3f46';
+                    ctx.fillRect(sx + b.w * 0.3 - 1, horizonY - b.h - 7, b.w * 0.4 + 2, 2);
+                }
+
+                // Арка петербургского двора-колодца внизу фасада
+                if (b.style === 'arcade') {
+                    ctx.fillStyle = '#111113';
+                    ctx.beginPath();
+                    ctx.arc(sx + b.w / 2, horizonY - 12, 10, Math.PI, 0);
+                    ctx.lineTo(sx + b.w / 2 + 10, horizonY);
+                    ctx.lineTo(sx + b.w / 2 - 10, horizonY);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Мягкие серовато-тёплые окна в исторических фасадах
+                ctx.fillStyle = 'rgba(212, 212, 216, 0.16)';
+                for (let wx = sx + 14; wx < sx + b.w - 16; wx += 22) {
+                    for (let wy = horizonY - b.h + 10; wy < horizonY - 10; wy += 14) {
+                        ctx.fillRect(wx, wy, 7, 9);
+                    }
+                }
+            });
+
+            // Гранитно-коричневый парапет набережной на линии горизонта со спусками к воде
+            ctx.fillStyle = '#4a2b18';
+            ctx.fillRect(0, horizonY, viewWidth, 10);
+            ctx.fillStyle = '#78472a';
+            ctx.fillRect(0, horizonY, viewWidth, 2.5);
+            // Тумбы парапета набережной
+            ctx.fillStyle = '#5c361f';
+            const postStep = 95;
+            const firstPost = -((camera.x * 0.7) % postStep);
+            for (let px = firstPost; px < viewWidth + postStep; px += postStep) {
+                ctx.fillRect(px - 4, horizonY - 3, 8, 13);
+            }
+            ctx.restore();
+
+            // Суда, проплывающие по реке Неве вдоль набережной на фоне
+            drawNevaRiverShips(time, horizonY);
+
+            // 4. Мировые объекты (сдвиг на -camera.x)
+            ctx.save();
+            ctx.translate(-camera.x, 0);
+
+            // Тёплая кирпично-земляная и парковая текстура (плитка с мягким коричневым контуром)
+            const tileSize = 56;
+            const startCol = Math.floor(camera.x / tileSize) * tileSize;
+            const endCol = camera.x + viewWidth + tileSize;
+            ctx.strokeStyle = 'rgba(180, 110, 60, 0.07)';
+            ctx.lineWidth = 1;
+            for (let gx = startCol; gx <= endCol; gx += tileSize) {
+                ctx.beginPath();
+                ctx.moveTo(gx, horizonY + 10);
+                ctx.lineTo(gx, viewHeight);
+                ctx.stroke();
+            }
+            for (let gy = horizonY + 10; gy < viewHeight; gy += tileSize) {
+                ctx.beginPath();
+                ctx.moveTo(camera.x, gy);
+                ctx.lineTo(camera.x + viewWidth, gy);
+                ctx.stroke();
+            }
+
+            // Газонные зелёно-оливковые лужайки в парковых зонах за пределами дорожки
+            drawParkLawns(horizonY);
+
+            // Поперечные каналы Невы (с тёплыми коричневыми набережными и речными трамвайчиками)
+            canalXPositions.forEach((cx, cIdx) => {
+                if (cx + 90 < camera.x || cx - 90 > camera.x + viewWidth) return;
+                const canalW = CANAL_WIDTH;
+
+                // Коричневая кирпичная кладка берегов канала (непроходимая набережная)
+                ctx.fillStyle = '#4e2c18';
+                ctx.fillRect(cx - canalW / 2 - 7, horizonY + 10, canalW + 14, viewHeight - horizonY);
+                ctx.strokeStyle = '#7c4829';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(cx - canalW / 2 - 7, horizonY + 10, canalW + 14, viewHeight - horizonY);
+
+                // Глубокая вода канала с тёплыми отблесками
+                const waterGrad = ctx.createLinearGradient(cx - canalW / 2, 0, cx + canalW / 2, 0);
+                waterGrad.addColorStop(0, '#12212d');
+                waterGrad.addColorStop(0.5, '#1b3244');
+                waterGrad.addColorStop(1, '#101d28');
+                ctx.fillStyle = waterGrad;
+                ctx.fillRect(cx - canalW / 2, horizonY + 10, canalW, viewHeight - horizonY);
+
+                // Янтарные блики на воде
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
+                for (let wy = horizonY + 26; wy < viewHeight - 15; wy += 34) {
+                    const shift = Math.sin(time * 2 + wy * 0.1) * 5;
+                    ctx.fillRect(cx - 12 + shift, wy, 24, 2);
+                }
+            });
+
+            // Отрисовка всех судов, плывущих по каналам (до мостиков, чтобы катера проходили под мостами!)
+            drawCanalVessels(time, horizonY);
+
+            // 5. Знаковые петербургские достопримечательности за дорожкой
+            drawStPetersburgLandmarks(time, horizonY);
+
+            // 6. Задний слой парковой зелени (деревья, кусты, скамейки между набережной и дорожкой)
+            drawParkSceneryLayer(-1, time, horizonY);
+
+            // 7. Извилистая коричнево-брусчатая дорожка вдоль всех 9 станций
+            drawWindingBrownPath(time);
+
+            // 8. Деревянно-бронзовые мостики через поперечные каналы (поверх проплывающих катеров)
+            drawCanalBridges(time);
+
+            // 9. Тёплые петербургские уличные фонари вдоль дорожки
+            drawStreetLamps(time);
+
+            // 10. Лёгкие золотисто-осенние пылинки и блики в воздухе
+            ambientSpecks.forEach(sp => {
+                if (sp.wx + 40 < camera.x || sp.wx - 40 > camera.x + viewWidth) return;
+                const sx = sp.wx + Math.sin(time * 0.9 + sp.phase) * sp.driftX;
+                const sy = horizonY + 18 + ((sp.ny * viewHeight + time * sp.driftY) % Math.max(120, viewHeight - horizonY - 24));
+                ctx.fillStyle = 'rgba(253, 224, 71, 0.28)';
+                ctx.beginPath();
+                ctx.arc(sx, sy, sp.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.restore();
+        }
+
+        function drawParkLawns(horizonY) {
+            const startX = Math.max(110, Math.floor((camera.x - 120) / 24) * 24);
+            const endX = Math.min(WORLD_WIDTH - 110, camera.x + viewWidth + 120);
+            if (startX >= endX) return;
+
+            ctx.save();
+            // Верхняя парковая зелёная зона (между набережной и извилистой дорожкой)
+            ctx.beginPath();
+            ctx.moveTo(startX, horizonY + 14);
+            ctx.lineTo(endX, horizonY + 14);
+            for (let x = endX; x >= startX; x -= 24) {
+                ctx.lineTo(x, getPathCenterY(x) - 26);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(26, 48, 34, 0.55)';
+            ctx.fill();
+
+            // Нижняя парковая зелёная зона (Александровский и Летний сады ниже дорожки)
+            ctx.beginPath();
+            for (let x = startX; x <= endX; x += 24) {
+                const y = getPathCenterY(x) + 26;
+                if (x === startX) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.lineTo(endX, viewHeight - 6);
+            ctx.lineTo(startX, viewHeight - 6);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(22, 42, 30, 0.52)';
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawNevaRiverShips(time, horizonY) {
+            ctx.save();
+            ctx.translate(-camera.x, 0);
+
+            nevaShips.forEach((ship, idx) => {
+                if (ship.x + 120 < camera.x || ship.x - 120 > camera.x + viewWidth) return;
+
+                const sy = horizonY - 2 + Math.sin(time * 2.2 + idx) * 1.2;
+                ctx.save();
+                ctx.translate(ship.x, sy);
+                ctx.scale(ship.dir, 1);
+
+                // Волны и кильватерный след на воде у набережной
+                ctx.strokeStyle = 'rgba(253, 224, 71, 0.28)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(-48, 2);
+                ctx.lineTo(36, 2);
+                ctx.stroke();
+
+                if (ship.type === 'sailboat') {
+                    // Исторический парусник / фрегат с золотистыми парусами
+                    ctx.fillStyle = '#4a2511';
+                    ctx.beginPath();
+                    ctx.moveTo(-24, -4);
+                    ctx.lineTo(26, -4);
+                    ctx.lineTo(18, 3);
+                    ctx.lineTo(-18, 3);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Мачты и паруса
+                    ctx.strokeStyle = '#78350f';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(-6, -4);
+                    ctx.lineTo(-6, -28);
+                    ctx.moveTo(8, -4);
+                    ctx.lineTo(8, -24);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.beginPath();
+                    ctx.moveTo(-6, -26);
+                    ctx.quadraticCurveTo(4, -18, -6, -8);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fde68a';
+                    ctx.beginPath();
+                    ctx.moveTo(8, -22);
+                    ctx.quadraticCurveTo(17, -15, 8, -7);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (ship.type === 'cruise') {
+                    // Двухпалубный прогулочный теплоход с тёплыми огнями иллюминаторов
+                    ctx.fillStyle = '#3b1e0e';
+                    ctx.beginPath();
+                    ctx.moveTo(-34, -4);
+                    ctx.lineTo(36, -4);
+                    ctx.lineTo(28, 3);
+                    ctx.lineTo(-28, 3);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fffbeb';
+                    drawRoundedRect(ctx, -24, -12, 46, 8, 2);
+                    ctx.fill();
+
+                    // Огоньки окон
+                    ctx.fillStyle = '#f59e0b';
+                    for (let wx = -20; wx <= 16; wx += 7) {
+                        ctx.fillRect(wx, -10, 4, 3);
+                    }
+                } else {
+                    // Петербургский портовый буксир с трубой
+                    ctx.fillStyle = '#7c2d12';
+                    ctx.beginPath();
+                    ctx.moveTo(-20, -4);
+                    ctx.lineTo(22, -4);
+                    ctx.lineTo(17, 3);
+                    ctx.lineTo(-16, 3);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.fillRect(-8, -11, 14, 7);
+                    ctx.fillStyle = '#29150a';
+                    ctx.fillRect(-3, -17, 5, 6);
+                }
+
+                // Ходовой огонь на носу судна
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.arc(24, -5, 2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            });
+
+            ctx.restore();
+        }
+
+        function drawCanalVessels(time, horizonY) {
+            const topY = horizonY + 14;
+            const bottomY = viewHeight + 35;
+            const span = Math.max(160, bottomY - topY);
+
+            canalVessels.forEach((v, idx) => {
+                if (v.canalX + 80 < camera.x || v.canalX - 80 > camera.x + viewWidth) return;
+
+                const laneOffset = v.dir === 1 ? -11 : 11;
+                const vx = v.canalX + laneOffset + Math.sin(time * 2.4 + idx) * 1.2;
+                const vy = v.dir === 1
+                    ? topY + v.progress * span
+                    : bottomY - v.progress * span;
+
+                drawRiverBoat(vx, vy, v.dir, v.kind, time);
+            });
+        }
+
+        function drawRiverBoat(cx, by, dir = 1, kind = 'tram', time = 0) {
+            ctx.save();
+            ctx.translate(cx, by);
+            if (dir === -1) ctx.scale(1, -1);
+
+            // Кильватерный след на воде позади кормы
+            ctx.strokeStyle = 'rgba(253, 230, 138, 0.25)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(-5, -16);
+            ctx.lineTo(-8, -28 - Math.sin(time * 6) * 3);
+            ctx.moveTo(5, -16);
+            ctx.lineTo(8, -28 - Math.cos(time * 6) * 3);
+            ctx.stroke();
+
+            if (kind === 'yacht') {
+                // Прогулочный катер с деревянной палубой
+                ctx.fillStyle = '#6b3416';
+                ctx.beginPath();
+                ctx.moveTo(-7, -14);
+                ctx.lineTo(7, -14);
+                ctx.lineTo(6, 10);
+                ctx.quadraticCurveTo(0, 20, -6, 10);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 1.1;
+                ctx.stroke();
+
+                ctx.fillStyle = '#fef3c7';
+                drawRoundedRect(ctx, -4, -9, 8, 14, 3);
+                ctx.fill();
+            } else if (kind === 'barge') {
+                // Небольшой грузовой баркас / катер снабжения
+                ctx.fillStyle = '#3b1e0e';
+                drawRoundedRect(ctx, -8, -17, 16, 32, 4);
+                ctx.fill();
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#9a542e';
+                ctx.fillRect(-5, -12, 10, 14);
+                ctx.fillStyle = '#fef3c7';
+                ctx.fillRect(-4, 5, 8, 6);
+            } else {
+                // Классический петербургский речной трамвайчик со светящимися окнами
+                ctx.fillStyle = '#5c2d16';
+                ctx.beginPath();
+                ctx.moveTo(-8, -14);
+                ctx.lineTo(8, -14);
+                ctx.lineTo(7, 13);
+                ctx.quadraticCurveTo(0, 22, -7, 13);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                // Палуба и светящиеся окошки салона
+                ctx.fillStyle = '#fef3c7';
+                drawRoundedRect(ctx, -5, -10, 10, 19, 3);
+                ctx.fill();
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(-3, -7, 6, 4);
+                ctx.fillRect(-3, 0, 6, 4);
+            }
+
+            // Носовой ходовой фонарик
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.arc(0, 17, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawParkSceneryLayer(sideFilter, time, horizonY) {
+            worldDecorations.forEach(item => {
+                if (item.side !== sideFilter) return;
+                if (item.x + 120 < camera.x || item.x - 120 > camera.x + viewWidth) return;
+
+                // Дополнительная проверка: не рисуем деревья/объекты рядом с надписями достопримечательностей и станций
+                const nearAnyLandmarkLabel = LANDMARKS.some(lm => Math.abs(item.x - lm.x) < 115);
+                const nearAnyStationLabel = stations.some(st => Math.abs(item.x - st.x) < 85);
+                if (nearAnyLandmarkLabel || nearAnyStationLabel) return;
+
+                const pathY = getPathCenterY(item.x);
+                let y = pathY + item.side * item.offsetFromPath;
+
+                // Ограничиваем, чтобы деревья не вылезали на набережную или за нижний край
+                if (item.side === -1) {
+                    y = clamp(y, horizonY + 34, pathY - 38);
+                } else {
+                    y = clamp(y, pathY + 42, viewHeight - 36);
+                }
+
+                if (item.type === 'tree') {
+                    drawStylizedTree(item.x, y, item.scale, item.palette, time);
+                } else if (item.type === 'bush_cluster') {
+                    drawBushCluster(item.x, y, item.scale, item.palette);
+                } else if (item.type === 'flowerbed') {
+                    drawFlowerBed(item.x, y);
+                } else if (item.type === 'bench_and_hedge') {
+                    drawParkBenchAndHedge(item.x, y, item.side);
+                } else if (item.type === 'kiosk_or_fence') {
+                    drawIronParkFence(item.x, y);
+                }
+            });
+        }
+
+        function drawStylizedTree(x, y, scale, pal, time) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            // Тень от дерева на газоне
+            ctx.fillStyle = 'rgba(12, 7, 3, 0.42)';
+            ctx.beginPath();
+            ctx.ellipse(3, 6, 22, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Коричневый ствол и ветви
+            ctx.fillStyle = '#3d2010';
+            drawRoundedRect(ctx, -4, -18, 8, 22, 3);
+            ctx.fill();
+            ctx.strokeStyle = '#241107';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            // Лёгкое покачивание кроны на ветру
+            const sway = Math.sin(time * 1.6 + x * 0.05) * 1.4;
+
+            // Многослойная пышная крона (тёмный низ, основной средний слой и тёплый осенне-золотистый блик)
+            ctx.fillStyle = pal.dark;
+            ctx.beginPath();
+            ctx.arc(-11 + sway, -22, 14, 0, Math.PI * 2);
+            ctx.arc(11 + sway, -22, 14, 0, Math.PI * 2);
+            ctx.arc(sway, -32, 16, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = pal.mid;
+            ctx.beginPath();
+            ctx.arc(-8 + sway, -26, 12, 0, Math.PI * 2);
+            ctx.arc(8 + sway, -26, 12, 0, Math.PI * 2);
+            ctx.arc(sway, -36, 14, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Тёплый осенний акцент на верхушке кроны
+            ctx.fillStyle = pal.light;
+            ctx.beginPath();
+            ctx.arc(-3 + sway, -38, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = pal.autumn;
+            ctx.beginPath();
+            ctx.arc(5 + sway, -34, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawBushCluster(x, y, scale, pal) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            ctx.fillStyle = 'rgba(12, 7, 3, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(0, 4, 20, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = pal.dark;
+            ctx.beginPath();
+            ctx.arc(-10, -3, 10, 0, Math.PI * 2);
+            ctx.arc(10, -3, 10, 0, Math.PI * 2);
+            ctx.arc(0, -7, 12, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = pal.mid;
+            ctx.beginPath();
+            ctx.arc(-6, -6, 8, 0, Math.PI * 2);
+            ctx.arc(6, -6, 8, 0, Math.PI * 2);
+            ctx.arc(0, -10, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ягодки/цветочки на кустах
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(-7, -8, 2.5, 2.5);
+            ctx.fillRect(5, -7, 2.5, 2.5);
+            ctx.fillRect(0, -12, 2.5, 2.5);
+            ctx.restore();
+        }
+
+        function drawFlowerBed(x, y) {
+            ctx.save();
+            // Коричневый гранитный бордюр клумбы
+            ctx.fillStyle = '#4a2916';
+            ctx.beginPath();
+            ctx.ellipse(x, y, 22, 10, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Зелень внутри клумбы
+            ctx.fillStyle = '#28422d';
+            ctx.beginPath();
+            ctx.ellipse(x, y, 18, 7.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Яркие цветы (золотые, терракотовые, кремовые)
+            const colors = ['#fbbf24', '#f97316', '#fde68a', '#e11d48'];
+            for (let i = -2; i <= 2; i++) {
+                ctx.fillStyle = colors[Math.abs(i) % colors.length];
+                ctx.beginPath();
+                ctx.arc(x + i * 6.5, y + (i % 2 === 0 ? -1.5 : 2), 2.4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawParkBenchAndHedge(x, y, side) {
+            ctx.save();
+            // Стриженая зелёная живая изгородь позади скамейки
+            const hedgeY = y + side * 11;
+            ctx.fillStyle = '#233b28';
+            drawRoundedRect(ctx, x - 24, hedgeY - 7, 48, 14, 6);
+            ctx.fill();
+            ctx.fillStyle = '#33543a';
+            drawRoundedRect(ctx, x - 21, hedgeY - 5, 42, 8, 4);
+            ctx.fill();
+
+            // Деревянная коричневая скамейка на чугунных ножках
+            ctx.fillStyle = '#1f1109';
+            ctx.fillRect(x - 16, y - 4, 3, 10);
+            ctx.fillRect(x + 13, y - 4, 3, 10);
+
+            ctx.fillStyle = '#8c4e27';
+            drawRoundedRect(ctx, x - 18, y - 5, 36, 4.5, 2);
+            ctx.fill();
+            ctx.fillStyle = '#a66035';
+            drawRoundedRect(ctx, x - 18, y, 36, 4, 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawTheatrePillar(x, y) {
+            // Петербургская афишная тумба в коричнево-бронзовом стиле
+            ctx.save();
+            ctx.fillStyle = 'rgba(12, 7, 3, 0.4)';
+            ctx.beginPath();
+            ctx.ellipse(x, y + 6, 11, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Цилиндр тумбы
+            ctx.fillStyle = '#472614';
+            drawRoundedRect(ctx, x - 8, y - 22, 16, 26, 3);
+            ctx.fill();
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            // Афишные листы
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(x - 5.5, y - 17, 11, 14);
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(x - 4, y - 15, 8, 3);
+
+            // Куполок тумбы
+            ctx.fillStyle = '#29150a';
+            ctx.beginPath();
+            ctx.arc(x, y - 22, 9.5, Math.PI, 0);
+            ctx.fill();
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(x, y - 33, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawIronParkFence(x, y) {
+            // Кованая решётка Летнего сада с гранитными столбиками
+            ctx.save();
+            ctx.strokeStyle = '#3b2112';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(x - 26, y - 8);
+            ctx.lineTo(x + 26, y - 8);
+            ctx.moveTo(x - 26, y + 2);
+            ctx.lineTo(x + 26, y + 2);
+            for (let px = x - 20; px <= x + 20; px += 6.5) {
+                ctx.moveTo(px, y - 11);
+                ctx.lineTo(px, y + 4);
+            }
+            ctx.stroke();
+
+            // Гранитно-коричневые столбы с золотыми навершиями
+            [x - 26, x + 26].forEach(sx => {
+                ctx.fillStyle = '#5c341d';
+                drawRoundedRect(ctx, sx - 3.5, y - 14, 7, 19, 2);
+                ctx.fill();
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.arc(sx, y - 16, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.restore();
+        }
+
+        /**
+         * =========================================================================
+         * ОТРИСОВКА ЗНАКОВЫХ ПЕТЕРБУРГСКИХ ДОСТОПРИМЕЧАТЕЛЬНОСТЕЙ ЗА ДОРОЖКОЙ
+         * =========================================================================
+         */
+        function drawStPetersburgLandmarks(time, horizonY) {
+            LANDMARKS.forEach(lm => {
+                if (lm.x + 220 < camera.x || lm.x - 220 > camera.x + viewWidth) return;
+
+                const pathY = getPathCenterY(lm.x);
+                // Базовая линия достопримечательности (в парковой зоне выше дорожки, на фоне набережной)
+                const baseY = Math.max(horizonY + 52, pathY - 56);
+
+                ctx.save();
+                ctx.translate(lm.x, baseY);
+                ctx.scale(1.22, 1.22);
+                ctx.translate(-lm.x, -baseY);
+
+                switch (lm.id) {
+                    case 'admiralty':
+                        drawAdmiralty(lm.x, baseY, time);
+                        break;
+                    case 'isaac':
+                        drawSaintIsaacsCathedral(lm.x, baseY);
+                        break;
+                    case 'bronze_horseman':
+                        drawBronzeHorseman(lm.x, baseY);
+                        break;
+                    case 'hermitage':
+                        drawWinterPalace(lm.x, baseY);
+                        break;
+                    case 'spilled_blood':
+                        drawChurchOfSavior(lm.x, baseY);
+                        break;
+                    case 'rostral':
+                        drawRostralColumns(lm.x, baseY, time);
+                        break;
+                    case 'peter_paul':
+                        drawPeterAndPaulFortress(lm.x, baseY);
+                        break;
+                    case 'palace_bridge':
+                        drawPalaceDrawbridge(lm.x, horizonY + 12, time);
+                        break;
+                    case 'lakhta':
+                        drawLakhtaCenter(lm.x, baseY, time);
+                        break;
+                }
+                ctx.restore();
+
+                // Небольшая аккуратная архитектурная табличка у подножия достопримечательности
+                ctx.save();
+                ctx.font = '600 10.5px Inter, sans-serif';
+                const tw = ctx.measureText(lm.title).width + 12;
+                const labelY = lm.id === 'palace_bridge' ? horizonY + 24 : baseY + 14;
+                drawRoundedRect(ctx, lm.x - tw / 2, labelY - 7, tw, 15, 5);
+                ctx.fillStyle = 'rgba(28, 15, 8, 0.84)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.fillStyle = '#fde68a';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(lm.title, lm.x, labelY + 0.5);
+                ctx.restore();
+            });
+        }
+
+        function drawAdmiralty(x, y, time) {
+            // Жёлто-охристый корпус Адмиралтейства с белыми колоннами и высоким золотым шпилем
+            ctx.fillStyle = '#b4782c';
+            drawRoundedRect(ctx, x - 78, y - 34, 156, 34, 3);
+            ctx.fill();
+            ctx.strokeStyle = '#4a2912';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Центральная башня с аркой
+            ctx.fillStyle = '#c88a36';
+            ctx.fillRect(x - 24, y - 58, 48, 58);
+            ctx.strokeRect(x - 24, y - 58, 48, 58);
+
+            // Арка проезда
+            ctx.fillStyle = '#241208';
+            ctx.beginPath();
+            ctx.arc(x, y - 14, 11, Math.PI, 0);
+            ctx.lineTo(x + 11, y);
+            ctx.lineTo(x - 11, y);
+            ctx.closePath();
+            ctx.fill();
+
+            // Белая колоннада второго яруса
+            ctx.fillStyle = '#fef3c7';
+            for (let cx = x - 20; cx <= x + 20; cx += 8) {
+                ctx.fillRect(cx - 1.5, y - 78, 3, 20);
+            }
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(x - 23, y - 81, 46, 4);
+
+            // Золотой купол и высокая игла шпиля
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(x, y - 81, 13, Math.PI, 0);
+            ctx.fill();
+
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(x, y - 94);
+            ctx.lineTo(x, y - 134);
+            ctx.stroke();
+
+            // Золотой кораблик на вершине шпиля
+            const shipBob = Math.sin(time * 2.5) * 1;
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath();
+            ctx.moveTo(x - 6, y - 134 + shipBob);
+            ctx.lineTo(x + 7, y - 134 + shipBob);
+            ctx.lineTo(x + 4, y - 130 + shipBob);
+            ctx.lineTo(x - 4, y - 130 + shipBob);
+            ctx.closePath();
+            ctx.fill();
+            // Паруса кораблика
+            ctx.beginPath();
+            ctx.moveTo(x - 1, y - 134 + shipBob);
+            ctx.lineTo(x - 1, y - 142 + shipBob);
+            ctx.lineTo(x + 5, y - 137 + shipBob);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function drawSaintIsaacsCathedral(x, y) {
+            // Исаакиевский собор: тёплый терракотово-серый камень, портики и массивный золотой купол
+            ctx.fillStyle = '#6b4936';
+            drawRoundedRect(ctx, x - 74, y - 42, 148, 42, 4);
+            ctx.fill();
+            ctx.strokeStyle = '#331c0f';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            // Портик с колоннами и треугольным фронтоном
+            ctx.fillStyle = '#8c5e45';
+            ctx.beginPath();
+            ctx.moveTo(x - 36, y - 42);
+            ctx.lineTo(x, y - 58);
+            ctx.lineTo(x + 36, y - 42);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#d6b89c';
+            for (let cx = x - 28; cx <= x + 28; cx += 9.3) {
+                ctx.fillRect(cx - 2, y - 42, 4, 40);
+            }
+
+            // 4 угловые звонницы-башенки
+            [-54, 54].forEach(offset => {
+                ctx.fillStyle = '#7c533d';
+                ctx.fillRect(x + offset - 9, y - 62, 18, 20);
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath();
+                ctx.arc(x + offset, y - 62, 8, Math.PI, 0);
+                ctx.fill();
+            });
+
+            // Барабан главного купола с колоннадой
+            ctx.fillStyle = '#7c533d';
+            ctx.fillRect(x - 32, y - 82, 64, 26);
+            ctx.fillStyle = '#e7d2be';
+            for (let cx = x - 28; cx <= x + 28; cx += 7) {
+                ctx.fillRect(cx - 1.5, y - 80, 3, 22);
+            }
+
+            // Главный золотой купол Исаакия с фонариком и крестом
+            const domeGrad = ctx.createLinearGradient(x - 34, y - 116, x + 34, y - 82);
+            domeGrad.addColorStop(0, '#fde047');
+            domeGrad.addColorStop(0.5, '#f59e0b');
+            domeGrad.addColorStop(1, '#b45309');
+            ctx.fillStyle = domeGrad;
+            ctx.beginPath();
+            ctx.arc(x, y - 82, 33, Math.PI, 0);
+            ctx.fill();
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            // Фонарик и крест на куполе
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(x - 5, y - 124, 10, 10);
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x, y - 124);
+            ctx.lineTo(x, y - 136);
+            ctx.moveTo(x - 4, y - 132);
+            ctx.lineTo(x + 4, y - 132);
+            ctx.stroke();
+        }
+
+        function drawBronzeHorseman(x, y) {
+            // Гром-камень (гранитная скала-волна)
+            ctx.fillStyle = '#5c3c28';
+            ctx.beginPath();
+            ctx.moveTo(x - 34, y);
+            ctx.quadraticCurveTo(x - 28, y - 24, x - 6, y - 26);
+            ctx.quadraticCurveTo(x + 18, y - 28, x + 32, y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#2e1a0e';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Бронзовый конь на дыбах и всадник Пётр I
+            ctx.fillStyle = '#29483b'; // Благородная тёмно-зелёная патина бронзы
+            ctx.strokeStyle = '#14261f';
+            ctx.lineWidth = 1.4;
+
+            // Туловище коня под углом вверх
+            ctx.save();
+            ctx.translate(x, y - 34);
+            ctx.rotate(-0.45);
+            drawRoundedRect(ctx, -14, -7, 28, 13, 6);
+            ctx.fill();
+            ctx.stroke();
+            // Шея и голова коня
+            ctx.beginPath();
+            ctx.moveTo(10, -4);
+            ctx.lineTo(20, -14);
+            ctx.lineTo(24, -8);
+            ctx.lineTo(13, 3);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // Задние ноги коня на камне и хвост
+            ctx.fillStyle = '#29483b';
+            ctx.fillRect(x - 12, y - 32, 4, 10);
+            ctx.beginPath();
+            ctx.moveTo(x - 14, y - 31);
+            ctx.quadraticCurveTo(x - 24, y - 24, x - 20, y - 16);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#29483b';
+            ctx.stroke();
+
+            // Фигура Петра I с вытянутой рукой
+            ctx.fillStyle = '#365e4d';
+            drawRoundedRect(ctx, x - 5, y - 54, 9, 16, 3);
+            ctx.fill();
+            // Голова
+            ctx.beginPath();
+            ctx.arc(x, y - 58, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            // Вытянутая рука вперёд
+            ctx.strokeStyle = '#365e4d';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x + 2, y - 50);
+            ctx.lineTo(x + 16, y - 53);
+            ctx.stroke();
+        }
+
+        function drawWinterPalace(x, y) {
+            // Зимний дворец (Эрмитаж): барочный фасад в тёплом бирюзово-бронзовом оттенке с белыми колоннами
+            ctx.fillStyle = '#2d5a52';
+            drawRoundedRect(ctx, x - 88, y - 48, 176, 48, 3);
+            ctx.fill();
+            ctx.strokeStyle = '#1b3833';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            // Центральный ризалит с арками
+            ctx.fillStyle = '#366b62';
+            ctx.fillRect(x - 28, y - 54, 56, 54);
+            ctx.strokeRect(x - 28, y - 54, 56, 54);
+
+            // Белые барочные колонны и карниз
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(x - 90, y - 49, 180, 3.5);
+            ctx.fillRect(x - 90, y - 24, 180, 2.5);
+
+            for (let cx = x - 80; cx <= x + 80; cx += 16) {
+                ctx.fillRect(cx - 1.5, y - 46, 3, 44);
+            }
+
+            // Тёплые светящиеся окна дворца
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.45)';
+            for (let wx = x - 74; wx <= x + 70; wx += 16) {
+                ctx.fillRect(wx, y - 41, 6, 11);
+                ctx.fillRect(wx, y - 18, 6, 11);
+            }
+
+            // Декоративные вазы и статуи на балюстраде крыши
+            ctx.fillStyle = '#fbbf24';
+            for (let sx = x - 76; sx <= x + 76; sx += 19) {
+                ctx.fillRect(sx - 1.5, y - 55, 3, 6);
+            }
+        }
+
+        function drawChurchOfSavior(x, y) {
+            // Спас на Крови: кирпично-терракотовый храм и узорчатые купола-луковки
+            ctx.fillStyle = '#7c2d12';
+            drawRoundedRect(ctx, x - 56, y - 46, 112, 46, 4);
+            ctx.fill();
+            ctx.strokeStyle = '#431407';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Декоративные белые кокошники
+            ctx.fillStyle = '#fde68a';
+            for (let kx = x - 42; kx <= x + 42; kx += 21) {
+                ctx.beginPath();
+                ctx.arc(kx, y - 46, 9, Math.PI, 0);
+                ctx.fill();
+            }
+
+            // Центральный шатёр и золотая луковка
+            ctx.fillStyle = '#9a3412';
+            ctx.beginPath();
+            ctx.moveTo(x - 16, y - 46);
+            ctx.lineTo(x, y - 92);
+            ctx.lineTo(x + 16, y - 46);
+            ctx.closePath();
+            ctx.fill();
+
+            // Разноцветные купола-луковки (золотой, бирюзовый, терракотовый)
+            const domes = [
+                { dx: 0, dy: -98, r: 9, color: '#fbbf24' },
+                { dx: -28, dy: -66, r: 11, color: '#0d9488' },
+                { dx: 28, dy: -66, r: 11, color: '#ea580c' },
+                { dx: -44, dy: -56, r: 7.5, color: '#f59e0b' },
+                { dx: 44, dy: -56, r: 7.5, color: '#10b981' }
+            ];
+            domes.forEach(d => {
+                ctx.fillStyle = '#fde68a';
+                ctx.fillRect(x + d.dx - d.r * 0.5, y + d.dy + d.r * 0.6, d.r, 12);
+
+                ctx.fillStyle = d.color;
+                ctx.beginPath();
+                ctx.arc(x + d.dx, y + d.dy, d.r, 0, Math.PI * 2);
+                ctx.fill();
+                // Маковка-острие луковки
+                ctx.beginPath();
+                ctx.moveTo(x + d.dx - 4, y + d.dy - d.r + 2);
+                ctx.lineTo(x + d.dx, y + d.dy - d.r - 8);
+                ctx.lineTo(x + d.dx + 4, y + d.dy - d.r + 2);
+                ctx.closePath();
+                ctx.fill();
+            });
+        }
+
+        function drawRostralColumns(x, y, time) {
+            // Две терракотово-красные Ростральные колонны на Стрелке Васильевского острова с горящим огнём
+            [-36, 36].forEach((offset, idx) => {
+                const cx = x + offset;
+                // Гранитный пьедестал
+                ctx.fillStyle = '#4a2916';
+                drawRoundedRect(ctx, cx - 14, y - 16, 28, 16, 2);
+                ctx.fill();
+
+                // Ствол колонны с носами кораблей (рострами)
+                ctx.fillStyle = '#9a3412';
+                ctx.fillRect(cx - 7, y - 78, 14, 62);
+                ctx.strokeStyle = '#431407';
+                ctx.lineWidth = 1.2;
+                ctx.strokeRect(cx - 7, y - 78, 14, 62);
+
+                // Носы кораблей (ростры) по бокам колонны
+                ctx.fillStyle = '#d97706';
+                [-34, -52, -68].forEach(ry => {
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 16, y + ry);
+                    ctx.lineTo(cx + 16, y + ry);
+                    ctx.lineTo(cx + 12, y + ry + 5);
+                    ctx.lineTo(cx - 12, y + ry + 5);
+                    ctx.closePath();
+                    ctx.fill();
+                });
+
+                // Чаша светильника и живое пламя на вершине
+                ctx.fillStyle = '#29150a';
+                ctx.fillRect(cx - 9, y - 83, 18, 5);
+
+                const flameH = 12 + Math.sin(time * 9 + idx * 2) * 3;
+                const fireGrad = ctx.createRadialGradient(cx, y - 86, 2, cx, y - 88, 16);
+                fireGrad.addColorStop(0, '#fef08a');
+                fireGrad.addColorStop(0.5, '#f97316');
+                fireGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+                ctx.fillStyle = fireGrad;
+                ctx.beginPath();
+                ctx.arc(cx, y - 88, 16, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fbbf24';
+                ctx.beginPath();
+                ctx.moveTo(cx - 6, y - 83);
+                ctx.quadraticCurveTo(cx, y - 83 - flameH, cx + 6, y - 83);
+                ctx.closePath();
+                ctx.fill();
+            });
+        }
+
+        function drawPeterAndPaulFortress(x, y) {
+            // Кирпичные бастионы Петропавловской крепости
+            ctx.fillStyle = '#7c2d12';
+            ctx.beginPath();
+            ctx.moveTo(x - 76, y);
+            ctx.lineTo(x - 68, y - 24);
+            ctx.lineTo(x + 68, y - 24);
+            ctx.lineTo(x + 76, y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#431407';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Корпус Петропавловского собора
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(x - 32, y - 54, 64, 30);
+            ctx.strokeRect(x - 32, y - 54, 64, 30);
+
+            // Многоярусная колокольня и тонкий золотой шпиль
+            ctx.fillStyle = '#eab308';
+            ctx.fillRect(x - 12, y - 82, 24, 28);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(x - 8, y - 102, 16, 20);
+
+            // Знаменитый высокий золотой шпиль с ангелом
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(x, y - 102);
+            ctx.lineTo(x, y - 148);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(x, y - 148, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawPalaceDrawbridge(x, waterTopY, time) {
+            // Компактный подвижный разводной Дворцовый мост в тёмно-сером и чёрном исполнении
+            const cycle = 0.5 + 0.5 * Math.sin(time * 1.15);
+            const liftAngle = 0.05 + cycle * 0.62;
+            const bridgeShiftX = Math.sin(time * 0.55) * 4;
+
+            ctx.save();
+            ctx.translate(x + bridgeShiftX, 0);
+
+            // Тёмно-серые и чёрные гранитные опоры моста
+            const piers = [-34, -14, 14, 34];
+            piers.forEach((px, i) => {
+                const pw = (i === 0 || i === 3) ? 8 : 6.5;
+                const ph = (i === 0 || i === 3) ? 21 : 18;
+                ctx.fillStyle = '#27272a';
+                ctx.fillRect(px - pw / 2, waterTopY + 5, pw, ph);
+                ctx.strokeStyle = '#09090b';
+                ctx.lineWidth = 1.2;
+                ctx.strokeRect(px - pw / 2, waterTopY + 5, pw, ph);
+
+                // Верхний карниз опоры
+                ctx.fillStyle = '#3f3f46';
+                ctx.fillRect(px - pw / 2 - 1, waterTopY + 4, pw + 2, 2);
+            });
+
+            // Компактные боковые пролёты с фермами в тёмно-серых и чёрных тонах
+            [-24, 24].forEach(sideOffset => {
+                const spanStart = sideOffset < 0 ? -32 : 16;
+                const spanW = 16;
+                ctx.fillStyle = '#27272a';
+                ctx.fillRect(spanStart, waterTopY + 10, spanW, 4);
+                ctx.strokeStyle = '#09090b';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(spanStart, waterTopY + 10, spanW, 4);
+
+                ctx.strokeStyle = '#52525b';
+                ctx.lineWidth = 1;
+                for (let rx = spanStart + 3; rx <= spanStart + spanW - 3; rx += 5) {
+                    ctx.beginPath();
+                    ctx.moveTo(rx, waterTopY + 10);
+                    ctx.lineTo(rx, waterTopY + 6);
+                    ctx.stroke();
+                }
+                ctx.beginPath();
+                ctx.moveTo(spanStart + 2, waterTopY + 6);
+                ctx.lineTo(spanStart + spanW - 2, waterTopY + 6);
+                ctx.stroke();
+            });
+
+            // Левое подвижное разводное крыло
+            ctx.save();
+            ctx.translate(-14, waterTopY + 11);
+            ctx.rotate(-liftAngle);
+
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(0, -3, 17, 4.5);
+            ctx.strokeStyle = '#09090b';
+            ctx.lineWidth = 1.1;
+            ctx.strokeRect(0, -3, 17, 4.5);
+
+            ctx.strokeStyle = '#3f3f46';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(2, -3);
+            ctx.lineTo(14, -7.5);
+            ctx.lineTo(16.5, -3);
+            ctx.stroke();
+
+            ctx.fillStyle = '#52525b';
+            ctx.beginPath();
+            ctx.arc(1.5, -0.8, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Правое подвижное разводное крыло
+            ctx.save();
+            ctx.translate(14, waterTopY + 11);
+            ctx.rotate(liftAngle);
+
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(-17, -3, 17, 4.5);
+            ctx.strokeStyle = '#09090b';
+            ctx.lineWidth = 1.1;
+            ctx.strokeRect(-17, -3, 17, 4.5);
+
+            ctx.strokeStyle = '#3f3f46';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(-2, -3);
+            ctx.lineTo(-14, -7.5);
+            ctx.lineTo(-16.5, -3);
+            ctx.stroke();
+
+            ctx.fillStyle = '#52525b';
+            ctx.beginPath();
+            ctx.arc(-1.5, -0.8, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.restore();
+        }
+
+        function drawLakhtaCenter(x, y, time) {
+            // Современный небоскрёб Лахта Центр (закрученный стеклянно-бронзовый шпиль)
+            const grad = ctx.createLinearGradient(x - 20, y, x + 20, y - 145);
+            grad.addColorStop(0, '#3b2416');
+            grad.addColorStop(0.5, '#6b4c3b');
+            grad.addColorStop(1, '#fde68a');
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(x - 22, y);
+            ctx.quadraticCurveTo(x - 16, y - 75, x, y - 148);
+            ctx.quadraticCurveTo(x + 16, y - 75, x + 22, y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            // Спиральные рёбра башни
+            ctx.strokeStyle = 'rgba(254, 243, 199, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x - 12, y);
+            ctx.quadraticCurveTo(x + 6, y - 65, x, y - 142);
+            ctx.stroke();
+
+            // Маяк на вершине шпиля
+            const beacon = 0.5 + 0.5 * Math.sin(time * 4);
+            ctx.fillStyle = `rgba(251, 191, 36, ${beacon.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(x, y - 150, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawWindingBrownPath(time) {
+            const startX = Math.max(120, Math.floor((camera.x - 100) / 16) * 16);
+            const endX = Math.min(WORLD_WIDTH - 120, camera.x + viewWidth + 100);
+            if (startX >= endX) return;
+
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Внешний тёмно-шоколадный бордюр дорожки
+            ctx.beginPath();
+            for (let x = startX; x <= endX; x += 16) {
+                const y = getPathCenterY(x);
+                if (x === startX) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = '#3b1f10';
+            ctx.lineWidth = 46;
+            ctx.stroke();
+
+            // Основное тёплое коричневое полотно брусчатки
+            ctx.strokeStyle = '#6b3e23';
+            ctx.lineWidth = 36;
+            ctx.stroke();
+
+            // Внутренняя светло-терракотовая/песочно-коричневая тропа
+            ctx.strokeStyle = '#855030';
+            ctx.lineWidth = 24;
+            ctx.stroke();
+
+            // Камешки брусчатки вдоль изгиба дорожки
+            const step = 28;
+            const firstStone = Math.max(140, Math.floor(startX / step) * step);
+            for (let x = firstStone; x <= endX; x += step) {
+                const y = getPathCenterY(x);
+                const offset = ((x / step) % 2 === 0) ? -5 : 5;
+                ctx.fillStyle = 'rgba(43, 21, 10, 0.42)';
+                drawRoundedRect(ctx, x - 6, y + offset - 3, 12, 6, 2);
+                ctx.fill();
+            }
+
+            // Тёплая золотистая направляющая нить маршрута к следующей станции
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.32)';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([10, 10]);
+            ctx.lineDashOffset = -time * 22;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.restore();
+        }
+
+        function drawCanalBridges(time) {
+            canalXPositions.forEach(cx => {
+                if (cx + 80 < camera.x || cx - 80 > camera.x + viewWidth) return;
+                const bridgeY = getPathCenterY(cx);
+                const bridgeW = 72;
+                const bridgeH = 48;
+
+                ctx.save();
+                // Сероватый настил мостика через канал
+                ctx.fillStyle = '#52525b';
+                drawRoundedRect(ctx, cx - bridgeW / 2, bridgeY - bridgeH / 2, bridgeW, bridgeH, 6);
+                ctx.fill();
+                ctx.strokeStyle = '#a1a1aa';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Поперечные доски мостика
+                ctx.fillStyle = '#27272a';
+                for (let px = cx - bridgeW / 2 + 8; px < cx + bridgeW / 2 - 6; px += 10) {
+                    ctx.fillRect(px, bridgeY - bridgeH / 2 + 3, 2, bridgeH - 6);
+                }
+
+                // Серые перила сверху и снизу
+                ctx.fillStyle = '#a1a1aa';
+                ctx.fillRect(cx - bridgeW / 2, bridgeY - bridgeH / 2 - 2, bridgeW, 4);
+                ctx.fillRect(cx - bridgeW / 2, bridgeY + bridgeH / 2 - 2, bridgeW, 4);
+                ctx.restore();
+            });
+        }
+
+        function drawStreetLamps(time) {
+            streetLamps.forEach(lamp => {
+                if (lamp.x + 80 < camera.x || lamp.x - 80 > camera.x + viewWidth) return;
+
+                const lx = lamp.x;
+                const pathY = getPathCenterY(lx);
+                const ly = pathY + lamp.side;
+
+                ctx.save();
+                // Тёплый янтарный круг света на земле
+                const flicker = 0.92 + 0.08 * Math.sin(time * 6 + lx);
+                const lightGrad = ctx.createRadialGradient(lx, ly - 16, 2, lx, ly - 16, 44 * flicker);
+                lightGrad.addColorStop(0, 'rgba(251, 191, 36, 0.32)');
+                lightGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+                ctx.fillStyle = lightGrad;
+                ctx.beginPath();
+                ctx.arc(lx, ly - 16, 44 * flicker, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Коричнево-бронзовый столб фонаря
+                ctx.fillStyle = '#3b2010';
+                ctx.fillRect(lx - 2, ly - 24, 4, 24);
+                // Плафон фонаря
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(lx, ly - 26, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.restore();
+            });
+        }
+
+        /**
+         * =========================================================================
+         * ОТРИСОВКА 9 ИНТЕРАКТИВНЫХ СТАНЦИЙ В МИРОВЫХ КООРДИНАТАХ
+         * =========================================================================
+         */
+        function drawStations(time, nearbyStation) {
+            ctx.save();
+            ctx.translate(-camera.x, 0);
+
+            stations.forEach((st, idx) => {
+                // Оптимизация: рисуем только видимые в окне камеры станции
+                if (st.x + 150 < camera.x || st.x - 150 > camera.x + viewWidth) return;
+
+                const isNearby = (nearbyStation && nearbyStation.id === st.id);
+                const half = st.size / 2;
+                const pulse = Math.sin(time * 3.5 + st.pulseOffset);
+
+                // Небольшой коричневый мостик-ответвление от основной тропы к квадрату станции
+                const pathY = getPathCenterY(st.x);
+                ctx.strokeStyle = '#5c3319';
+                ctx.lineWidth = 16;
+                ctx.beginPath();
+                ctx.moveTo(st.x, pathY);
+                ctx.lineTo(st.x, st.y);
+                ctx.stroke();
+
+                // 1. Зона взаимодействия вокруг станции
+                const zoneRadius = st.interactRadius + (isNearby ? pulse * 4 : 0);
+                ctx.beginPath();
+                ctx.arc(st.x, st.y, zoneRadius, 0, Math.PI * 2);
+                if (isNearby) {
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.16)';
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
+                    ctx.lineWidth = 2;
+                } else if (st.visited) {
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+                    ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+                    ctx.lineWidth = 1.2;
+                } else {
+                    ctx.fillStyle = 'rgba(217, 146, 84, 0.08)';
+                    ctx.strokeStyle = 'rgba(217, 146, 84, 0.3)';
+                    ctx.lineWidth = 1.2;
+                }
+                ctx.fill();
+                ctx.stroke();
+
+                // 2. Тёплое свечение вокруг квадрата станции
+                const glowSize = isNearby ? 28 : 16;
+                const glowGrad = ctx.createRadialGradient(st.x, st.y, half * 0.4, st.x, st.y, half + glowSize);
+                const baseGlowColor = st.visited ? '16, 185, 129' : (isNearby ? '251, 191, 36' : '217, 119, 6');
+                glowGrad.addColorStop(0, `rgba(${baseGlowColor}, ${isNearby ? 0.45 : 0.25})`);
+                glowGrad.addColorStop(1, `rgba(${baseGlowColor}, 0)`);
+                ctx.fillStyle = glowGrad;
+                ctx.beginPath();
+                ctx.arc(st.x, st.y, half + glowSize, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 3. Основной коричнево-бронзовый квадрат станции
+                drawRoundedRect(ctx, st.x - half, st.y - half, st.size, st.size, 13);
+                ctx.fillStyle = st.visited ? '#182c22' : '#2e190e';
+                ctx.fill();
+
+                ctx.lineWidth = isNearby ? 3 : 2.2;
+                ctx.strokeStyle = isNearby ? '#fbbf24' : (st.visited ? '#10b981' : st.color);
+                ctx.stroke();
+
+                // Внутренняя декоративная рамка
+                drawRoundedRect(ctx, st.x - half + 4, st.y - half + 4, st.size - 8, st.size - 8, 9);
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = 'rgba(255, 237, 213, 0.14)';
+                ctx.stroke();
+
+                // 4. Иконка и номер станции
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                // 4. Номер станции по центру карточки
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                ctx.font = `800 ${Math.floor(st.size * 0.36)}px "JetBrains Mono", monospace`;
+                ctx.fillStyle = isNearby ? '#fde68a' : '#ffedd5';
+                ctx.fillText(`${st.id}`, st.x, st.y + 1);
+
+                // 5. Табличка с названием станции под квадратом
+                const labelY = st.y + half + 15;
+                ctx.font = '600 12px Inter, sans-serif';
+                const labelWidth = ctx.measureText(st.title).width + 14;
+
+                drawRoundedRect(ctx, st.x - labelWidth / 2, labelY - 9, labelWidth, 19, 6);
+                ctx.fillStyle = 'rgba(26, 14, 8, 0.9)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(217, 146, 84, 0.3)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                ctx.fillStyle = isNearby ? '#fbbf24' : (st.visited ? '#6ee7b7' : '#fed7aa');
+                ctx.fillText(st.title, st.x, labelY + 0.5);
+
+                // 6. Зелёная галочка изученной станции
+                if (st.visited) {
+                    const badgeX = st.x + half - 2;
+                    const badgeY = st.y - half + 2;
+                    ctx.fillStyle = '#10b981';
+                    ctx.beginPath();
+                    ctx.arc(badgeX, badgeY, 9.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#064e3b';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(badgeX - 4, badgeY);
+                    ctx.lineTo(badgeX - 1, badgeY + 3);
+                    ctx.lineTo(badgeX + 4, badgeY - 3);
+                    ctx.stroke();
+                }
+
+                // Небольшой указатель «Далее →» после 1-й станции, чтобы подсказать движение направо
+                if (idx === 0 && !st.visited) {
+                    const arrowPulse = Math.sin(time * 4) * 4;
+                    ctx.font = '700 11px Inter, sans-serif';
+                    ctx.fillStyle = 'rgba(253, 230, 138, 0.85)';
+                    ctx.fillText('Путь направо →', st.x + 85 + arrowPulse, pathY - 26);
+                }
+            });
+
+            ctx.restore();
+        }
+
+        /**
+         * =========================================================================
+         * ОТРИСОВКА ПЕРСОНАЖА В СТИЛЕ ЧИБИ (БОЛЬШАЯ ГОЛОВА, ВОЛОСЫ, РУЧКИ, БОТИНКИ)
+         * =========================================================================
+         */
+        function drawChibiPlayer(time) {
+            ctx.save();
+            ctx.translate(-camera.x, 0);
+
+            const x = player.x;
+            const y = player.y;
+            const dir = player.facing;
+
+            // Пружинящее покачивание при ходьбе
+            const bob = player.isMoving ? Math.abs(Math.sin(player.walkPhase)) * 3.5 : Math.sin(time * 2.5) * 0.8;
+            const swing = player.isMoving ? Math.sin(player.walkPhase) : 0;
+
+            // 1. Тёплый световой ореол вокруг чиби-путешественника
+            const aura = ctx.createRadialGradient(x, y - 6, 4, x, y - 6, 52);
+            aura.addColorStop(0, 'rgba(251, 191, 36, 0.24)');
+            aura.addColorStop(1, 'rgba(251, 191, 36, 0)');
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(x, y - 6, 52, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 2. Тень на земле под ногами
+            ctx.fillStyle = 'rgba(12, 6, 2, 0.55)';
+            ctx.beginPath();
+            ctx.ellipse(x, y + 20, 13, 5.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 3. Задняя ручка (качается в противофазе)
+            ctx.save();
+            ctx.translate(x - dir * 7, y - 3 - bob);
+            ctx.rotate(-swing * 0.45);
+            ctx.fillStyle = '#7c4726'; // Рукав коричневого пальто
+            drawRoundedRect(ctx, -3, 0, 6, 11, 3);
+            ctx.fill();
+            ctx.fillStyle = '#fde0c2'; // Ладошка
+            ctx.beginPath();
+            ctx.arc(0, 12, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 4. Ножки в тёмно-коричневых ботиночках (анимация шага)
+            const leftFootX = x - 5 + swing * 5.5;
+            const leftFootY = y + 13 - Math.max(0, swing * 3);
+            const rightFootX = x + 5 - swing * 5.5;
+            const rightFootY = y + 13 - Math.max(0, -swing * 3);
+
+            // Штанишки
+            ctx.fillStyle = '#2c1810';
+            drawRoundedRect(ctx, leftFootX - 3.5, y + 6 - bob * 0.4, 7, 8, 2.5);
+            ctx.fill();
+            drawRoundedRect(ctx, rightFootX - 3.5, y + 6 - bob * 0.4, 7, 8, 2.5);
+            ctx.fill();
+
+            // Ботиночки со светлой подошвой
+            [
+                { fx: leftFootX, fy: leftFootY },
+                { fx: rightFootX, fy: rightFootY }
+            ].forEach(foot => {
+                ctx.fillStyle = '#4a2511';
+                drawRoundedRect(ctx, foot.fx - 4.5, foot.fy, 9.5, 6.5, 3);
+                ctx.fill();
+                ctx.strokeStyle = '#1f0e06';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                // Подошва
+                ctx.fillStyle = '#d6b899';
+                ctx.fillRect(foot.fx - 4, foot.fy + 5, 8.5, 1.5);
+            });
+
+            // 5. Маленькое чиби-туловище в уютном коричнево-терракотовом пальто
+            const bodyY = y - 6 - bob;
+            ctx.fillStyle = '#9a542e'; // Тёплый каштаново-коричневый цвет пальто
+            ctx.beginPath();
+            ctx.moveTo(x - 9, bodyY + 14);
+            ctx.lineTo(x - 7, bodyY);
+            ctx.lineTo(x + 7, bodyY);
+            ctx.lineTo(x + 9, bodyY + 14);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#3b1c0c';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            // Воротничок и пуговички пальто
+            ctx.fillStyle = '#f5deb3';
+            ctx.beginPath();
+            ctx.arc(x + dir * 2, bodyY + 6, 1.4, 0, Math.PI * 2);
+            ctx.arc(x + dir * 2, bodyY + 10.5, 1.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Уютный золотисто-кремовый шарф вокруг шеи
+            ctx.fillStyle = '#f59e0b';
+            drawRoundedRect(ctx, x - 8.5, bodyY - 2, 17, 5, 2.5);
+            ctx.fill();
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+
+            // Развевающийся кончик шарфа за спиной
+            const scarfWave = player.isMoving ? Math.sin(player.walkPhase * 1.2) * 3 : Math.sin(time * 3) * 1.2;
+            ctx.fillStyle = '#d97706';
+            drawRoundedRect(ctx, x - dir * 10 - 2, bodyY + 1 + scarfWave, 5, 10, 2);
+            ctx.fill();
+
+            // 6. Передняя ручка
+            ctx.save();
+            ctx.translate(x + dir * 7, bodyY + 3);
+            ctx.rotate(swing * 0.45);
+            ctx.fillStyle = '#8c4a27';
+            drawRoundedRect(ctx, -3, 0, 6, 11, 3);
+            ctx.fill();
+            ctx.strokeStyle = '#3b1c0c';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            // Ладошка
+            ctx.fillStyle = '#fde0c2';
+            ctx.beginPath();
+            ctx.arc(0, 12, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 7. Крупная выразительная чиби-голова с волосами и лицом
+            const headX = x;
+            const headY = bodyY - 13;
+            const headR = 13.5;
+
+            // Задний слой пышных каштановых волос (объём за головой и по бокам)
+            ctx.fillStyle = '#3d1e0d';
+            ctx.beginPath();
+            ctx.arc(headX - dir * 1.5, headY - 1, headR + 2.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Лицо (тёплый персиково-телесный оттенок)
+            ctx.fillStyle = '#fde0c2';
+            ctx.beginPath();
+            ctx.arc(headX, headY + 1, headR - 1, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#4a2511';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            // Маленькое ушко сбоку
+            ctx.fillStyle = '#f8cfa8';
+            ctx.beginPath();
+            ctx.arc(headX - dir * 10.5, headY + 2.5, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Крупные выразительные аниме/чиби-глаза с бликами
+            const lookShift = dir * 2.6;
+            const eyeY = headY + 2;
+            const leftEyeX = headX - 4.2 + lookShift;
+            const rightEyeX = headX + 4.2 + lookShift;
+
+            [leftEyeX, rightEyeX].forEach(ex => {
+                // Тёмно-карие глаза
+                ctx.fillStyle = '#261107';
+                ctx.beginPath();
+                ctx.ellipse(ex, eyeY, 2.3, 3.2, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Живой белый блик в глазу
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(ex - 0.6 + dir * 0.4, eyeY - 1.1, 1.05, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Лёгкий тёплый румянец на щёчках
+            ctx.fillStyle = 'rgba(232, 116, 97, 0.42)';
+            ctx.beginPath();
+            ctx.ellipse(leftEyeX - 1.5, eyeY + 4, 2.6, 1.4, 0, 0, Math.PI * 2);
+            ctx.ellipse(rightEyeX + 1.5, eyeY + 4, 2.6, 1.4, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Маленькая добрая улыбка
+            ctx.strokeStyle = '#6b341a';
+            ctx.lineWidth = 1.3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(headX + lookShift, eyeY + 4.2, 2.2, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+
+            // Передняя шапка волос: чёлка, вихры на макушке и боковые пряди
+            ctx.fillStyle = '#4e2712';
+            ctx.beginPath();
+            // Верхняя дуга причёски
+            ctx.arc(headX, headY - 1.5, headR + 1.5, Math.PI * 0.92, Math.PI * 2.08);
+            // Правая боковая прядь
+            ctx.lineTo(headX + headR + 1.5, headY + 5);
+            ctx.lineTo(headX + headR - 2.5, headY + 1);
+            // Зубчики чёлки над лбом
+            ctx.lineTo(headX + 5 + lookShift * 0.5, headY - 2.5);
+            ctx.lineTo(headX + 2 + lookShift * 0.5, headY - 6);
+            ctx.lineTo(headX - 1 + lookShift * 0.5, headY - 2);
+            ctx.lineTo(headX - 5 + lookShift * 0.5, headY - 5.5);
+            ctx.lineTo(headX - 8 + lookShift * 0.5, headY - 2);
+            // Левая боковая прядь
+            ctx.lineTo(headX - headR + 2.5, headY + 1);
+            ctx.lineTo(headX - headR - 1.5, headY + 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#291206';
+            ctx.lineWidth = 1.3;
+            ctx.stroke();
+
+            // Милый вихор (ахогэ) на макушке
+            ctx.strokeStyle = '#4e2712';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(headX - dir * 1, headY - headR - 1);
+            ctx.quadraticCurveTo(headX - dir * 5, headY - headR - 7, headX + dir * 2, headY - headR - 6);
+            ctx.stroke();
+
+            // Тёплый блик на волосах
+            ctx.strokeStyle = 'rgba(217, 146, 84, 0.55)';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(headX, headY - 2.5, headR - 2.5, Math.PI * 1.25, Math.PI * 1.65);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        /**
+         * =========================================================================
+         * ПОДСКАЗКА «НАЖМИТЕ E ДЛЯ ВЗАИМОДЕЙСТВИЯ» И ЧАСТИЦЫ
+         * =========================================================================
+         */
+        function drawInteractionPrompt(station, time) {
+            if (!station || isModalOpen) return;
+
+            ctx.save();
+            ctx.translate(-camera.x, 0);
+
+            const floatOffset = Math.sin(time * 5) * 3;
+            const promptText = 'Нажмите E для взаимодействия';
+
+            ctx.font = '700 12.5px Inter, sans-serif';
+            const textWidth = ctx.measureText(promptText).width;
+            const boxW = textWidth + 28;
+            const boxH = 30;
+
+            // Удерживаем плашку в пределах видимой области экрана по оси X
+            const minScreenX = camera.x + 12;
+            const maxScreenX = camera.x + viewWidth - boxW - 12;
+            const boxX = clamp(station.x - boxW / 2, minScreenX, maxScreenX);
+
+            let boxY = station.y - station.size / 2 - boxH - 12 + floatOffset;
+            if (boxY < 12) {
+                boxY = station.y + station.size / 2 + 28 + floatOffset;
+            }
+
+            ctx.shadowColor = 'rgba(12, 6, 2, 0.65)';
+            ctx.shadowBlur = 12;
+            ctx.shadowOffsetY = 4;
+
+            drawRoundedRect(ctx, boxX, boxY, boxW, boxH, 9);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fill();
+
+            ctx.shadowColor = 'transparent';
+            ctx.strokeStyle = '#fef3c7';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Указатель к станции
+            const tipX = clamp(station.x, boxX + 12, boxX + boxW - 12);
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.moveTo(tipX - 5, boxY + boxH);
+            ctx.lineTo(tipX + 5, boxY + boxH);
+            ctx.lineTo(tipX, boxY + boxH + 5);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#1c0f07';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(promptText, boxX + boxW / 2, boxY + boxH / 2 + 0.5);
+
+            ctx.restore();
+        }
+
+        function drawParticles() {
+            ctx.save();
+            ctx.translate(-camera.x, 0);
+            particles.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+            });
+            ctx.restore();
+        }
+
+        function drawMiniProgressMap() {
+            // Компактная коричнево-золотистая шкала маршрута внизу экрана (показывает положение игрока и 9 станций)
+            if (viewWidth < 460) return;
+
+            const barW = Math.min(340, viewWidth * 0.36);
+            const barH = 14;
+            const barX = (viewWidth - barW) / 2;
+            const barY = viewHeight - 24;
+
+            ctx.save();
+            drawRoundedRect(ctx, barX - 8, barY - 5, barW + 16, barH + 10, 999);
+            ctx.fillStyle = 'rgba(28, 15, 8, 0.82)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(217, 146, 84, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Линия маршрута
+            ctx.strokeStyle = '#6b3e23';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(barX, barY + barH / 2);
+            ctx.lineTo(barX + barW, barY + barH / 2);
+            ctx.stroke();
+
+            // Точки 9 станций на мини-карте
+            stations.forEach(st => {
+                const ratio = st.x / WORLD_WIDTH;
+                const sx = barX + ratio * barW;
+                const sy = barY + barH / 2;
+                ctx.fillStyle = st.visited ? '#10b981' : '#d97706';
+                ctx.beginPath();
+                ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Маркер чиби-игрока на мини-карте
+            const playerRatio = clamp(player.x / WORLD_WIDTH, 0, 1);
+            const px = barX + playerRatio * barW;
+            const py = barY + barH / 2;
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath();
+            ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#29140a';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawRoundedRect(context, x, y, w, h, r) {
+            const radius = Math.min(r, w / 2, h / 2);
+            context.beginPath();
+            context.moveTo(x + radius, y);
+            context.arcTo(x + w, y, x + w, y + h, radius);
+            context.arcTo(x + w, y + h, x, y + h, radius);
+            context.arcTo(x, y + h, x, y, radius);
+            context.arcTo(x, y, x + w, y, radius);
+            context.closePath();
+        }
+
+        /**
+         * =========================================================================
+         * ГЛАВНЫЙ ИГРОВОЙ ЦИКЛ (requestAnimationFrame + DELTA TIME)
+         * =========================================================================
+         */
+        let lastTimestamp = 0;
+
+        function gameLoop(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+            lastTimestamp = timestamp;
+            const timeSec = timestamp / 1000;
+
+            update(dt);
+
+            const nearbyStation = getClosestInteractableStation();
+
+            ctx.clearRect(0, 0, viewWidth, viewHeight);
+            drawWarmBrownBackground(timeSec);
+            drawStations(timeSec, nearbyStation);
+            drawChibiPlayer(timeSec);
+
+            // Передний слой зелени и парковых объектов (ниже дорожки) для эффекта глубины
+            ctx.save();
+            ctx.translate(-camera.x, 0);
+            drawParkSceneryLayer(1, timeSec, getHorizonY());
+            ctx.restore();
+
+            drawParticles();
+            drawInteractionPrompt(nearbyStation, timeSec);
+            drawMiniProgressMap();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Запуск при загрузке окна
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            resizeCanvas();
+            // Ставим чиби-путешественника в начало извилистой тропы перед 1-й станцией
+            player.x = 210;
+            player.y = getPathCenterY(player.x);
+            player.normY = player.y / viewHeight;
+            camera.x = 0;
+
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
